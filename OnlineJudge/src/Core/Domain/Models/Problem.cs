@@ -20,6 +20,9 @@ public partial class Problem
 
     public string? Hint { get; set; }
 
+    // Link to the PDF statement, for problems whose statement is kept as the original PDF.
+    public string? StatementPdf { get; set; }
+
     public string? Source { get; set; }
 
     public string? OriginSource { get; set; }

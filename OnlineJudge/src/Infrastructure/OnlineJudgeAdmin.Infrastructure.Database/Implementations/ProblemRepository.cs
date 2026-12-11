@@ -233,6 +233,7 @@ public class ProblemRepository : IProblemRepository
                 Submit = p.Submit,
                 Accepted = p.Accepted,
                 Hint = p.Hint,
+                StatementPdf = p.StatementPdf,
                 Classifications = p.Classifications.Select(t => new DbClassification
                 {
                     Name = t.Name,

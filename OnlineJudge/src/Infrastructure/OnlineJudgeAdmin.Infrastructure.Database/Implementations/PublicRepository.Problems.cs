@@ -412,6 +412,7 @@ public partial class PublicRepository
             InputSpec = problem.Input ?? string.Empty,
             OutputSpec = problem.Output ?? string.Empty,
             Hint = problem.Hint ?? string.Empty,
+            StatementPdf = problem.StatementPdf,
             Author = problem.Source ?? string.Empty,
             PublishedAtUtc = problem.InDate,
             TimeLimitSeconds = Math.Round((decimal)problem.TimeLimit, 2),

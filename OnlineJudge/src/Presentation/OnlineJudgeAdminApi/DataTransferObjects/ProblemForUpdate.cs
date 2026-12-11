@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 namespace OnlineJudgeAdminApi.DataTransferObjects;
 
 public class ProblemForUpdate
@@ -17,6 +18,12 @@ public class ProblemForUpdate
     public virtual ICollection<ProblemSampleCaseForCreation>? SampleCases { get; set; }
 
     public string Hint { get; set; } = string.Empty;
+
+    // Shown in an iframe on the clients, so only http(s) links.
+    [Url]
+    public string? StatementPdf { get => _statementPdf; set => _statementPdf = string.IsNullOrWhiteSpace(value) ? null : value.Trim(); }
+
+    private string? _statementPdf;
 
     public string Source { get; set; } = string.Empty;
 

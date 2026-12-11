@@ -33,6 +33,10 @@ public partial class DbProblem
     [Column("hint", TypeName = "text")]
     public string? Hint { get; set; }
 
+    // PDF statement shown instead of (or next to) the HTML one; null when there is none.
+    [Column("statement_pdf")]
+    public string? StatementPdf { get; set; }
+
     [Column("source")]
     public string? Source { get; set; }
 
