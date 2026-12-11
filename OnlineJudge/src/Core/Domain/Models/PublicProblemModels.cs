@@ -73,6 +73,8 @@ public class PublicProblemDetailResponse
 
     public string Hint { get; set; } = string.Empty;
 
+    public string? StatementPdf { get; set; }
+
     public string Author { get; set; } = string.Empty;
 
     public DateTime? PublishedAtUtc { get; set; }

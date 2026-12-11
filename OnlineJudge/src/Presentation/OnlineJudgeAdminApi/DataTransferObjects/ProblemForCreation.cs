@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using OnlineJudgeAdmin.Core.Domain.Models;
 using System.Text.Json.Serialization;
 
@@ -24,6 +25,12 @@ public class ProblemForCreation
     public string Spj { get; set; } = "N";
 
     public string Hint { get; set; } = String.Empty;
+
+    // Shown in an iframe on the clients, so only http(s) links.
+    [Url]
+    public string? StatementPdf { get => _statementPdf; set => _statementPdf = string.IsNullOrWhiteSpace(value) ? null : value.Trim(); }
+
+    private string? _statementPdf;
 
     public string Source { get; set; } = String.Empty;
 

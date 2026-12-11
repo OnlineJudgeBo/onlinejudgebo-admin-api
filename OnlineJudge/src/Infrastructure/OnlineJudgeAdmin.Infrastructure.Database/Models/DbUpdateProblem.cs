@@ -28,6 +28,9 @@ public partial class DbUpdateProblem
     [Column("hint", TypeName = "text")]
     public string? Hint { get; set; }
 
+    [Column("statement_pdf")]
+    public string? StatementPdf { get; set; }
+
     [Column("source")]
     public string? Source { get; set; }
 

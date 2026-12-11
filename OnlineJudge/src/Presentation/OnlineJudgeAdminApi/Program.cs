@@ -135,6 +135,10 @@ using (var scope = app.Services.CreateScope())
           ADD COLUMN IF NOT EXISTS is_active TINYINT(1) NOT NULL DEFAULT 1;
         """);
     dbContext.Database.ExecuteSqlRaw("""
+        ALTER TABLE problem
+          ADD COLUMN IF NOT EXISTS statement_pdf VARCHAR(500) NULL;
+        """);
+    dbContext.Database.ExecuteSqlRaw("""
         CREATE TABLE IF NOT EXISTS custom_input (
           solution_id INT NOT NULL,
           problem_id INT NOT NULL,
