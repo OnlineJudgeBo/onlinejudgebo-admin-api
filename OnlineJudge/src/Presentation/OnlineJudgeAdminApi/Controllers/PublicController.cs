@@ -102,7 +102,8 @@ public class PublicController : ControllerBase
         [FromQuery] string? searchTerm = null,
         [FromQuery] string? track = null)
     {
-        return Ok(await _publicService.GetContestsAsync(siteId, status, level, sortBy, page, pageSize, searchTerm, track));
+        var currentUser = _userClaimsHelper.TryGetUserContextRole();
+        return Ok(await _publicService.GetContestsAsync(siteId, status, level, sortBy, page, pageSize, searchTerm, track, currentUser));
     }
 
     [AllowAnonymous]
