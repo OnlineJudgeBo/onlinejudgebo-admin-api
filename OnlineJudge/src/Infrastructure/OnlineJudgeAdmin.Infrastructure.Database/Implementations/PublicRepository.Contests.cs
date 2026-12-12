@@ -9,7 +9,7 @@ namespace OnlineJudgeAdmin.Infrastructure.Database.Implementations;
 
 public partial class PublicRepository
 {
-    public async Task<PublicContestsResponse> GetContestsAsync(int siteId, string? status, string? level, string? sortBy, int page, int pageSize, string? searchTerm)
+    public async Task<PublicContestsResponse> GetContestsAsync(int siteId, string? status, string? level, string? sortBy, int page, int pageSize, string? searchTerm, string? track = null)
     {
         var updatedAtUtc = DateTime.Now;
         var contestNow = DateTime.Now;
@@ -115,6 +115,13 @@ public partial class PublicRepository
             })
             .ToList();
 
+        // The categories (tracks) of the listed contests, before narrowing to one of them.
+        var tracks = items.Select(item => item.Track).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
+        if (!string.IsNullOrWhiteSpace(track))
+        {
+            items = items.Where(item => string.Equals(item.Track, track.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
         items = normalizedSort == "DATE_ASC"
             ? items.OrderBy(item => item.StartTimeUtc).ThenBy(item => item.ContestId).ToList()
             : items.OrderByDescending(item => item.StartTimeUtc).ThenByDescending(item => item.ContestId).ToList();
@@ -134,6 +141,7 @@ public partial class PublicRepository
             FilterLevel = normalizedLevel,
             SortBy = normalizedSort,
             UpdatedAtUtc = updatedAtUtc,
+            Tracks = tracks,
             Items = pagedItems
         };
     }

@@ -47,6 +47,9 @@ public class PublicContestsResponse
 
     public DateTime UpdatedAtUtc { get; set; }
 
+    // Categories of the contests in this list (OBI, ICPC_BOLIVIA, ...), to filter by one of them.
+    public IReadOnlyCollection<string> Tracks { get; set; } = Array.Empty<string>();
+
     public IReadOnlyCollection<PublicContestItem> Items { get; set; } = Array.Empty<PublicContestItem>();
 }
 

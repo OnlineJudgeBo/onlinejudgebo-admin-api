@@ -107,17 +107,17 @@ public class ContestServiceTests
     }
 
     [Fact]
-    public async Task CreateContestAsync_RejectsInvalidTrack()
+    public async Task CreateContestAsync_RejectsTrackLongerThanColumn()
     {
         var service = CreateService();
 
         var error = await Assert.ThrowsAsync<ArgumentException>(() => service.CreateContestAsync("owner", new Contest
         {
-            Track = "UNKNOWN",
+            Track = new string('X', 33),
             Level = "PRACTICE"
         }, string.Empty, 1));
 
-        Assert.Equal("El track del concurso debe ser OBI, ICPC_BOLIVIA o GENERAL.", error.Message);
+        Assert.Equal("La categoría del concurso no puede tener más de 32 caracteres.", error.Message);
     }
 
     [Fact]
