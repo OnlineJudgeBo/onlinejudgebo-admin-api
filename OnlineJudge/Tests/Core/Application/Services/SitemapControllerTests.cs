@@ -16,7 +16,7 @@ public class SitemapControllerTests
             .ReturnsAsync([new LearningPathTrackSummary { Id = "c&c" }]);
         publicService.Setup(service => service.GetProblemsAsync(3, 1, 100, null, null, null, null, null, "id_asc", null, null))
             .ReturnsAsync(new PublicProblemsResponse { Items = [new PublicProblemItem { ProblemId = 1001 }, new PublicProblemItem { ProblemId = 1002, ContestId = 5 }] });
-        publicService.Setup(service => service.GetContestsAsync(3, null, null, null, 1, 100, null, null))
+        publicService.Setup(service => service.GetContestsAsync(3, null, null, null, 1, 100, null, null, null))
             .ReturnsAsync(new PublicContestsResponse { Items = [new PublicContestItem { ContestId = 7 }, new PublicContestItem { ContestId = 8, IsPrivate = true }] });
 
         var context = new DefaultHttpContext();

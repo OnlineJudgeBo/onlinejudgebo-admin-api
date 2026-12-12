@@ -20,7 +20,7 @@ public interface IPublicService
 
     Task<PublicTopicsResponse> GetTopicsAsync(int siteId);
 
-    Task<PublicContestsResponse> GetContestsAsync(int siteId, string? status, string? level, string? sortBy, int page, int pageSize, string? searchTerm, string? track = null);
+    Task<PublicContestsResponse> GetContestsAsync(int siteId, string? status, string? level, string? sortBy, int page, int pageSize, string? searchTerm, string? track = null, CurrentUser? currentUser = null);
 
     Task<ContestReportResponse> GetContestReportAsync(int siteId, int contestId, CurrentUser? currentUser = null);
 

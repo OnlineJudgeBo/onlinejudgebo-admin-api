@@ -114,6 +114,28 @@ public class PublicRepositoryContestsTests
         Assert.True(item.IsPromoted);
     }
 
+    [Fact]
+    public async Task GetContests_CountsProblemsSolvedByCurrentUser()
+    {
+        using var seed = new JudgeSeed();
+        seed.User("ana");
+        var gym = seed.Contest("Gym", Now.AddDays(-30), Now.AddDays(-29), defunct: "O");
+        var a = seed.Problem("A");
+        var b = seed.Problem("B");
+        seed.ContestProblem(gym, a, 0).ContestProblem(gym, b, 1);
+        seed.Solution("ana", a, 4);
+        seed.Solution("ana", a, 4);
+        seed.Solution("ana", b, 6);
+        seed.Save();
+        var repository = seed.PublicRepository();
+
+        var signedIn = Assert.Single((await repository.GetContestsAsync(1, "gym", null, null, 1, 10, null, null, new CurrentUser { UserId = "ana", SiteId = 1 })).Items);
+        var anonymous = Assert.Single((await repository.GetContestsAsync(1, "gym", null, null, 1, 10, null)).Items);
+
+        Assert.Equal(1, signedIn.SolvedByCurrentUser);
+        Assert.Null(anonymous.SolvedByCurrentUser);
+    }
+
     [Theory]
     [InlineData("regional", "REGIONAL", 1)]
     [InlineData("national", "NATIONAL", 1)]

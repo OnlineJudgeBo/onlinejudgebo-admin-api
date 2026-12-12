@@ -27,6 +27,9 @@ public class PublicContestItem
     public int ProblemCount { get; set; }
 
     public int ParticipantCount { get; set; }
+
+    // Problems of the contest the signed-in user has solved anywhere; null when nobody is signed in.
+    public int? SolvedByCurrentUser { get; set; }
 }
 
 public class PublicContestsResponse

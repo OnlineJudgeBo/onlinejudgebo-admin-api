@@ -9,7 +9,7 @@ namespace OnlineJudgeAdmin.Infrastructure.Database.Implementations;
 
 public partial class PublicRepository
 {
-    public async Task<PublicContestsResponse> GetContestsAsync(int siteId, string? status, string? level, string? sortBy, int page, int pageSize, string? searchTerm, string? track = null)
+    public async Task<PublicContestsResponse> GetContestsAsync(int siteId, string? status, string? level, string? sortBy, int page, int pageSize, string? searchTerm, string? track = null, CurrentUser? currentUser = null)
     {
         var updatedAtUtc = DateTime.Now;
         var contestNow = DateTime.Now;
@@ -130,6 +130,20 @@ public partial class PublicRepository
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToList();
+
+        if (currentUser != null && !string.IsNullOrWhiteSpace(currentUser.UserId) && currentUser.UserId != "defaultUserId")
+        {
+            var pagedIds = pagedItems.Select(item => item.ContestId).ToList();
+            var contestProblems = await _context.ContestProblems
+                .Where(item => item.ContestId.HasValue && item.ProblemId.HasValue && pagedIds.Contains(item.ContestId.Value))
+                .Select(item => new { ContestId = item.ContestId!.Value, ProblemId = item.ProblemId!.Value })
+                .ToListAsync();
+            var solved = await LoadSolvedProblemIdsAsync(siteId, currentUser, contestProblems.Select(item => item.ProblemId));
+            foreach (var item in pagedItems)
+            {
+                item.SolvedByCurrentUser = contestProblems.Where(row => row.ContestId == item.ContestId).Select(row => row.ProblemId).Distinct().Count(solved.Contains);
+            }
+        }
 
         return new PublicContestsResponse
         {
