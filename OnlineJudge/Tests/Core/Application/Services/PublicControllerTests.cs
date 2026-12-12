@@ -58,7 +58,7 @@ public class PublicControllerTests
         _service.Verify(item => item.GetContestProblemDetailAsync(3, 5, "A", null), Times.Once);
         _service.Verify(item => item.GetRankingAsync(3, 10, "global"), Times.Once);
         _service.Verify(item => item.GetTopicsAsync(3), Times.Once);
-        _service.Verify(item => item.GetContestsAsync(3, "running", "easy", "start", 2, 12, "icpc"), Times.Once);
+        _service.Verify(item => item.GetContestsAsync(3, "running", "easy", "start", 2, 12, "icpc", null), Times.Once);
         _service.Verify(item => item.GetContestReportAsync(3, 5, null), Times.Once);
         _service.Verify(item => item.GetLanguagesAsync(), Times.Once);
         _service.Verify(item => item.GetSubmissionsAsync(3, 1, 25, 5, 1000, "ana", 2, "ac", null), Times.Once);

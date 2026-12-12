@@ -149,7 +149,7 @@ public class PublicServiceCoverageTests
     {
         await Service.GetContestsAsync(1, "running", "easy", "start", -3, 500, "icpc");
 
-        _repository.Verify(item => item.GetContestsAsync(1, "running", "easy", "start", 1, 100, "icpc"), Times.Once);
+        _repository.Verify(item => item.GetContestsAsync(1, "running", "easy", "start", 1, 100, "icpc", null), Times.Once);
     }
 
     [Fact]

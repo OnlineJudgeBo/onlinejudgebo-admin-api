@@ -41,6 +41,23 @@ public class PublicRepositoryContestsTests
     }
 
     [Fact]
+    public async Task GetContests_ListsTracksAndFiltersByOne()
+    {
+        using var seed = new JudgeSeed();
+        seed.Contest("OBI 2015", Now.AddDays(-3), Now.AddDays(-3), defunct: "O", track: "OBI");
+        seed.Contest("ICPC 2019", Now.AddDays(-2), Now.AddDays(-2), defunct: "O", track: "ICPC_BOLIVIA");
+        seed.Contest("Practica", Now.AddDays(-1), Now.AddDays(-1), defunct: "O", track: "");
+
+        var all = await seed.PublicRepository().GetContestsAsync(1, "gym", null, null, 1, 10, null);
+        var obi = await seed.PublicRepository().GetContestsAsync(1, "gym", null, null, 1, 10, null, " obi ");
+
+        Assert.Equal(new[] { "GENERAL", "ICPC_BOLIVIA", "OBI" }, all.Tracks);
+        Assert.Equal(3, all.Total);
+        Assert.Equal("OBI 2015", Assert.Single(obi.Items).Title);
+        Assert.Equal(all.Tracks, obi.Tracks);
+    }
+
+    [Fact]
     public async Task GetContests_ExcludesDefunctAndOtherSites()
     {
         using var seed = new JudgeSeed();

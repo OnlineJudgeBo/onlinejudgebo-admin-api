@@ -99,9 +99,10 @@ public class PublicController : ControllerBase
         [FromQuery] string? sortBy = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 12,
-        [FromQuery] string? searchTerm = null)
+        [FromQuery] string? searchTerm = null,
+        [FromQuery] string? track = null)
     {
-        return Ok(await _publicService.GetContestsAsync(siteId, status, level, sortBy, page, pageSize, searchTerm));
+        return Ok(await _publicService.GetContestsAsync(siteId, status, level, sortBy, page, pageSize, searchTerm, track));
     }
 
     [AllowAnonymous]

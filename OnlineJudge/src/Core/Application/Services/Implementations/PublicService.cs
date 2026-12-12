@@ -86,10 +86,10 @@ public class PublicService : IPublicService
         return _publicRepository.GetTopicsAsync(siteId);
     }
 
-    public Task<PublicContestsResponse> GetContestsAsync(int siteId, string? status, string? level, string? sortBy, int page, int pageSize, string? searchTerm)
+    public Task<PublicContestsResponse> GetContestsAsync(int siteId, string? status, string? level, string? sortBy, int page, int pageSize, string? searchTerm, string? track = null)
     {
         ValidateSite(siteId);
-        return _publicRepository.GetContestsAsync(siteId, status, level, sortBy, Math.Max(page, 1), Clamp(pageSize, 1, 100), searchTerm);
+        return _publicRepository.GetContestsAsync(siteId, status, level, sortBy, Math.Max(page, 1), Clamp(pageSize, 1, 100), searchTerm, track);
     }
 
     public Task<ContestReportResponse> GetContestReportAsync(int siteId, int contestId, CurrentUser? currentUser = null)

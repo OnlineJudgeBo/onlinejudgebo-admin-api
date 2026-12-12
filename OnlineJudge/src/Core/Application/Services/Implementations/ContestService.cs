@@ -196,7 +196,9 @@ public class ContestService : IContestService
     private static void EnsureContestMetadata(Contest contest)
     {
         contest.ExamLabIps = ExamActivityAnalyzer.NormalizeLabIps(contest.ExamLabIps);
-        contest.Track = string.IsNullOrWhiteSpace(contest.Track) ? "GENERAL" : contest.Track;
+        // The track is the category the official contests are grouped by (OBI, ICPC_BOLIVIA, ...); the
+        // admin may name new ones.
+        contest.Track = string.IsNullOrWhiteSpace(contest.Track) ? "GENERAL" : contest.Track.Trim();
         contest.Level = string.IsNullOrWhiteSpace(contest.Level) ? "PRACTICE" : contest.Level;
 
         // contest.title is varchar(255); longer titles fail in the database with a 500.
@@ -205,11 +207,10 @@ public class ContestService : IContestService
             throw new ArgumentException("El título del concurso no puede tener más de 255 caracteres.");
         }
 
-        if (contest.Track != "OBI"
-            && contest.Track != "ICPC_BOLIVIA"
-            && contest.Track != "GENERAL")
+        // contest.track is varchar(32).
+        if (contest.Track.Length > 32)
         {
-            throw new ArgumentException("El track del concurso debe ser OBI, ICPC_BOLIVIA o GENERAL.");
+            throw new ArgumentException("La categoría del concurso no puede tener más de 32 caracteres.");
         }
 
         if (contest.Level != "REGIONAL"
