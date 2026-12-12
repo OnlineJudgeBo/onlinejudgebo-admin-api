@@ -41,11 +41,20 @@ public class SitemapController : ControllerBase
             if (problems.Items.Count < PageSize) break;
         }
 
-        for (var page = 1; ; page++)
+        // Regular contests, then the official ones of the gym with a page per category (/contests/gym/obi).
+        foreach (var status in new string?[] { null, "gym" })
         {
-            var contests = await _publicService.GetContestsAsync(siteId, null, null, null, page, PageSize, null);
-            paths.AddRange(contests.Items.Where(item => !item.IsPrivate).Select(item => $"/contests/{item.ContestId}"));
-            if (contests.Items.Count < PageSize) break;
+            for (var page = 1; ; page++)
+            {
+                var contests = await _publicService.GetContestsAsync(siteId, status, null, null, page, PageSize, null);
+                if (status == "gym" && page == 1)
+                {
+                    paths.Add("/contests/gym");
+                    paths.AddRange(contests.Tracks.Select(track => $"/contests/gym/{Uri.EscapeDataString(track.ToLowerInvariant())}"));
+                }
+                paths.AddRange(contests.Items.Where(item => !item.IsPrivate).Select(item => $"/contests/{item.ContestId}"));
+                if (contests.Items.Count < PageSize) break;
+            }
         }
 
         return Content(BuildSitemap($"https://{Request.Host}", paths.Distinct()), "application/xml; charset=utf-8");
