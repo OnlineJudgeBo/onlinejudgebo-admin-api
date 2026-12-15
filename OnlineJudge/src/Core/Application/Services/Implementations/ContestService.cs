@@ -194,6 +194,7 @@ public class ContestService : IContestService
         monitor.Sessions = await _contestRepository.GetExamSessionsAsync(contestId, currentUser.SiteId);
         monitor.Events = (await _contestRepository.GetExamEventsAsync(contestId, currentUser.SiteId))
             .OrderByDescending(item => item.LastAt).ToList();
+        monitor.Actions = await _contestRepository.GetExamActionsAsync(contestId, currentUser.SiteId);
         return monitor;
     }
 
@@ -203,6 +204,7 @@ public class ContestService : IContestService
         _ = await _contestRepository.GetContestByIdAsync(contestId, currentUser.SiteId)
             ?? throw new KeyNotFoundException("Concurso no encontrado.");
         await _contestRepository.DeleteExamSessionAsync(contestId, currentUser.SiteId, userId);
+        await _contestRepository.AddExamActionAsync(contestId, currentUser.SiteId, userId, ExamActions.Release, currentUser.UserId);
     }
 
     // Administrators and assistants hear about every running exam of the site; a teacher about the ones they created.
@@ -223,6 +225,8 @@ public class ContestService : IContestService
             throw new ArgumentException("Dispositivo inválido.");
         }
         await _contestRepository.KickSessionsAsync(currentUser.SiteId, userId, device);
+        await _contestRepository.AddExamActionAsync(contestId, currentUser.SiteId, userId,
+            device.Length == 0 ? ExamActions.LogoutAll : ExamActions.LogoutDevice, currentUser.UserId);
     }
 
     private static void EnsureContestMetadata(Contest contest)

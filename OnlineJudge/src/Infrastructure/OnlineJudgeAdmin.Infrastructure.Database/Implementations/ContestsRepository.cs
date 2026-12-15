@@ -425,6 +425,22 @@ public class ContestsRepository : IContestsRepository
         return new ExamAlertsResponse { Now = now, Items = items };
     }
 
+    public Task<int> AddExamActionAsync(int contestId, int siteId, string userId, string action, string doneBy)
+    {
+        return _context.Database.ExecuteSqlAsync($"""
+            INSERT INTO exam_action (contest_id, site_id, user_id, action, done_by, done_at)
+            VALUES ({contestId}, {siteId}, {userId}, {action}, {doneBy}, NOW())
+            """);
+    }
+
+    public async Task<IReadOnlyCollection<ExamActionItem>> GetExamActionsAsync(int contestId, int siteId)
+    {
+        return await _context.Database.SqlQuery<ExamActionItem>($"""
+            SELECT user_id AS UserId, action AS Action, done_by AS DoneBy, done_at AS DoneAt
+            FROM exam_action WHERE contest_id = {contestId} AND site_id = {siteId} ORDER BY done_at
+            """).ToListAsync();
+    }
+
     public Task<int> KickSessionsAsync(int siteId, string userId, string device)
     {
         return _context.Database.ExecuteSqlAsync($"""

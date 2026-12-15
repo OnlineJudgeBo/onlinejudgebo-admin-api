@@ -20,6 +20,7 @@ public class ExamMonitorServiceTests
     {
         _contests.Setup(item => item.GetExamSessionsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(Array.Empty<ExamSessionItem>());
         _contests.Setup(item => item.GetExamEventsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(Array.Empty<ExamEventItem>());
+        _contests.Setup(item => item.GetExamActionsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(Array.Empty<ExamActionItem>());
     }
     private readonly Mock<IUserRepository> _users = new();
 
@@ -75,6 +76,18 @@ public class ExamMonitorServiceTests
         await Service.GetExamMonitorAsync(5, new CurrentUser { UserId = "other-teacher", SiteId = 1, Role = UserRolesEnum.Docente });
         await Service.GetExamMonitorAsync(5, new CurrentUser { UserId = "aux", SiteId = 1, Role = UserRolesEnum.Auxiliar });
         await Service.GetExamMonitorAsync(5, new CurrentUser { UserId = "admin", SiteId = 1, Role = UserRolesEnum.Administrador });
+    }
+
+    [Fact]
+    public async Task Release_UntiesTheStudentAndRecordsWhoDidIt()
+    {
+        _contests.Setup(item => item.GetContestByIdAsync(5, 1)).ReturnsAsync(Contest(isExam: true));
+
+        var teacher = Teacher();
+        await Service.ReleaseExamSessionAsync(5, "ana", teacher);
+
+        _contests.Verify(item => item.DeleteExamSessionAsync(5, 1, "ana"), Times.Once);
+        _contests.Verify(item => item.AddExamActionAsync(5, 1, "ana", ExamActions.Release, teacher.UserId), Times.Once);
     }
 
     [Fact]
