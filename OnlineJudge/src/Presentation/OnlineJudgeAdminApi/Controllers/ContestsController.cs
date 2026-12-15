@@ -77,6 +77,14 @@ public class ContestsController : ControllerBase
         return NoContent();
     }
 
+    // Without device: every session of the user.
+    [HttpPost("{contestId:int}/exam-sessions/{userId}/logout")]
+    public async Task<IActionResult> LogOutExamUserAsync(int contestId, string userId, [FromQuery] string? device)
+    {
+        await _contestService.LogOutExamUserAsync(contestId, userId, device, _currentUser);
+        return NoContent();
+    }
+
     [HttpPut("{contestId:int}/promote")]
     public async Task<IActionResult> PromoteContestAsync(int contestId)
     {

@@ -197,6 +197,19 @@ using (var scope = app.Services.CreateScope())
           PRIMARY KEY (contest_id, site_id, user_id, ip, reason)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
         """);
+    // The browser (exam_device cookie) of the last refused attempt, so staff can log that one out.
+    dbContext.Database.ExecuteSqlRaw("ALTER TABLE exam_event ADD COLUMN IF NOT EXISTS device CHAR(32) NOT NULL DEFAULT ''");
+    // Staff log a user out of the PHP client: sessions of that user (one browser, or all when device is
+    // empty) started before kicked_at are closed on their next page (SessionKickMiddleware).
+    dbContext.Database.ExecuteSqlRaw("""
+        CREATE TABLE IF NOT EXISTS session_kick (
+          site_id INT NOT NULL,
+          user_id VARCHAR(48) NOT NULL,
+          device CHAR(32) NOT NULL DEFAULT '',
+          kicked_at DATETIME NOT NULL,
+          PRIMARY KEY (site_id, user_id, device)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        """);
 
     var academicContext = scope.ServiceProvider.GetRequiredService<AcademicCatalogDbContext>();
     academicContext.Database.ExecuteSqlRaw("""
