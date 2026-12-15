@@ -114,6 +114,7 @@ public class AuthorizationContractTests
         ["ContestMachinesController.ForwardLobbyAsync [GET /api/lobby/machines/{**path}|POST /api/lobby/machines/{**path}|PUT /api/lobby/machines/{**path}]"] = "roles:Administrador,Auxiliar,Docente",
         ["LabLoginController.LoginAsync [POST login]"] = "anonymous",
         ["ContestsController.GetClientIp [GET client-ip]"] = "roles:Administrador,Auxiliar,Docente",
+        ["ContestsController.GetExamAlertsAsync [GET exam-alerts]"] = "roles:Administrador,Auxiliar,Docente",
         ["ContestsController.GetExamMonitorAsync [GET {contestId:int}/exam-monitor]"] = "roles:Administrador,Auxiliar,Docente",
         ["ContestsController.LogOutExamUserAsync [POST {contestId:int}/exam-sessions/{userId}/logout]"] = "roles:Administrador,Auxiliar,Docente",
         ["ContestsController.ReleaseExamSessionAsync [DELETE {contestId:int}/exam-sessions/{userId}]"] = "roles:Administrador,Auxiliar,Docente",

@@ -13,5 +13,6 @@ public interface IContestService
     public Task RestoreContestAsync(int contestId, int siteId);
     public Task<ExamMonitorResponse> GetExamMonitorAsync(int contestId, CurrentUser currentUser);
     public Task ReleaseExamSessionAsync(int contestId, string userId, CurrentUser currentUser);
+    public Task<ExamAlertsResponse> GetExamAlertsAsync(DateTime? since, CurrentUser currentUser);
     public Task LogOutExamUserAsync(int contestId, string userId, string? device, CurrentUser currentUser);
 }

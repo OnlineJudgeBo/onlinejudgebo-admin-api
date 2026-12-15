@@ -64,6 +64,13 @@ public class ContestsController : ControllerBase
         return Ok(new { ip = ClientIpHelper.GetClientIp(HttpContext) });
     }
 
+    // Polled by the admin to pop up refused exam attempts; without since it only returns the current time.
+    [HttpGet("exam-alerts")]
+    public async Task<IActionResult> GetExamAlertsAsync([FromQuery] DateTime? since)
+    {
+        return Ok(await _contestService.GetExamAlertsAsync(since, _currentUser));
+    }
+
     [HttpGet("{contestId:int}/exam-monitor")]
     public async Task<IActionResult> GetExamMonitorAsync(int contestId)
     {
