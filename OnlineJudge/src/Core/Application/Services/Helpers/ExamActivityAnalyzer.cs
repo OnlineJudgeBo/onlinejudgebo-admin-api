@@ -19,7 +19,7 @@ public static class ExamActivityAnalyzer
         var networks = new List<IPNetwork>();
         foreach (var entry in SplitLabIps(labIps))
         {
-            if (IPNetwork.TryParse(entry, out var network))
+            if (TryParseRange(entry, out var network))
             {
                 networks.Add(network);
             }
@@ -36,11 +36,35 @@ public static class ExamActivityAnalyzer
         return networks;
     }
 
+    // A range written with host bits (166.114.143.95/24) means its network (166.114.143.0/24); .NET rejects it.
+    private static bool TryParseRange(string entry, out IPNetwork network)
+    {
+        network = default;
+        var parts = entry.Split('/');
+        if (parts.Length != 2 || !IPAddress.TryParse(parts[0], out var address) || !int.TryParse(parts[1], out var prefix))
+        {
+            return false;
+        }
+        var bytes = address.GetAddressBytes();
+        if (prefix < 0 || prefix > bytes.Length * 8)
+        {
+            return false;
+        }
+        for (var bit = prefix; bit < bytes.Length * 8; bit++)
+        {
+            bytes[bit / 8] &= (byte)~(0x80 >> (bit % 8));
+        }
+        network = new IPNetwork(new IPAddress(bytes), prefix);
+        return true;
+    }
+
     // Validates and returns the canonical "a, b/24" form stored in contest.exam_lab_ips (null when empty).
     public static string? NormalizeLabIps(string? labIps)
     {
         ParseLabIps(labIps);
-        var entries = SplitLabIps(labIps).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var entries = SplitLabIps(labIps)
+            .Select(entry => entry.Contains('/') && TryParseRange(entry, out var network) ? network.ToString() : entry)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         return entries.Count == 0 ? null : string.Join(", ", entries);
     }
 
