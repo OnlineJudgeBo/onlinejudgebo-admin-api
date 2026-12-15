@@ -49,6 +49,28 @@ public sealed class ExamMonitorResponse
     public IReadOnlyCollection<ExamSessionItem> Sessions { get; set; } = Array.Empty<ExamSessionItem>();
 
     public IReadOnlyCollection<ExamEventItem> Events { get; set; } = Array.Empty<ExamEventItem>();
+
+    public IReadOnlyCollection<ExamActionItem> Actions { get; set; } = Array.Empty<ExamActionItem>();
+}
+
+public static class ExamActions
+{
+    public const string Release = "release";
+    public const string LogoutAll = "logout_all";
+    public const string LogoutDevice = "logout_device";
+}
+
+// A student released or logged out by staff from the exam monitor.
+public sealed class ExamActionItem
+{
+    public string UserId { get; set; } = string.Empty;
+
+    // One of ExamActions.
+    public string Action { get; set; } = string.Empty;
+
+    public string DoneBy { get; set; } = string.Empty;
+
+    public DateTime DoneAt { get; set; }
 }
 
 // Refused attempts of running exams newer than Since, for the admin's pop-up notice.
