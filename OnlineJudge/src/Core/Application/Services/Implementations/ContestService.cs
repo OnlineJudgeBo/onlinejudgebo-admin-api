@@ -205,6 +205,13 @@ public class ContestService : IContestService
         await _contestRepository.DeleteExamSessionAsync(contestId, currentUser.SiteId, userId);
     }
 
+    // Administrators and assistants hear about every running exam of the site; a teacher about the ones they created.
+    public Task<ExamAlertsResponse> GetExamAlertsAsync(DateTime? since, CurrentUser currentUser)
+    {
+        var allContests = currentUser.Role is UserRolesEnum.Administrador or UserRolesEnum.Auxiliar;
+        return _contestRepository.GetExamAlertsAsync(currentUser.SiteId, currentUser.UserId, allContests, since);
+    }
+
     // Logs a user out of the PHP client: one browser (its exam_device cookie) or, with no device, all of them.
     public async Task LogOutExamUserAsync(int contestId, string userId, string? device, CurrentUser currentUser)
     {

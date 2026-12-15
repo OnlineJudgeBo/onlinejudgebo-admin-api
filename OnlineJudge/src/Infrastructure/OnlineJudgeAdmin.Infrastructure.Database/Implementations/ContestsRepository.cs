@@ -402,6 +402,29 @@ public class ContestsRepository : IContestsRepository
             """).ToListAsync();
     }
 
+    // Attempts of running exams after since (all of them, or only the contests userId owns).
+    public async Task<ExamAlertsResponse> GetExamAlertsAsync(int siteId, string userId, bool allContests, DateTime? since)
+    {
+        var now = (await _context.Database.SqlQuery<DateTime>($"SELECT NOW() AS Value").ToListAsync()).Single();
+        if (since is null)
+        {
+            return new ExamAlertsResponse { Now = now }; // first poll: only what happens from now on
+        }
+
+        var items = await _context.Database.SqlQuery<ExamAlertItem>($"""
+            SELECT e.contest_id AS ContestId, c.title AS Title, e.user_id AS UserId, e.ip AS Ip, e.reason AS Reason,
+                   e.attempts AS Attempts, e.last_at AS LastAt
+            FROM exam_event e
+            JOIN contest c ON c.contest_id = e.contest_id
+            WHERE e.site_id = {siteId} AND c.is_exam = 1 AND {now} BETWEEN c.start_time AND c.end_time AND e.last_at > {since}
+              AND ({allContests} OR EXISTS (SELECT 1 FROM contest_user cu WHERE cu.contest_id = e.contest_id
+                   AND cu.site_id = {siteId} AND cu.user_id = {userId} AND cu.is_owner = 1))
+            ORDER BY e.last_at DESC
+            LIMIT 20
+            """).ToListAsync();
+        return new ExamAlertsResponse { Now = now, Items = items };
+    }
+
     public Task<int> KickSessionsAsync(int siteId, string userId, string device)
     {
         return _context.Database.ExecuteSqlAsync($"""

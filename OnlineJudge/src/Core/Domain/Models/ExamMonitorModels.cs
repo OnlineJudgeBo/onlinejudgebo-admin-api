@@ -51,6 +51,32 @@ public sealed class ExamMonitorResponse
     public IReadOnlyCollection<ExamEventItem> Events { get; set; } = Array.Empty<ExamEventItem>();
 }
 
+// Refused attempts of running exams newer than Since, for the admin's pop-up notice.
+public sealed class ExamAlertsResponse
+{
+    // Database time of the query: the next poll asks for attempts after it.
+    public DateTime Now { get; set; }
+
+    public IReadOnlyCollection<ExamAlertItem> Items { get; set; } = Array.Empty<ExamAlertItem>();
+}
+
+public sealed class ExamAlertItem
+{
+    public int ContestId { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+
+    public string UserId { get; set; } = string.Empty;
+
+    public string Ip { get; set; } = string.Empty;
+
+    public string Reason { get; set; } = string.Empty;
+
+    public int Attempts { get; set; }
+
+    public DateTime LastAt { get; set; }
+}
+
 public sealed class ExamSessionItem
 {
     public string UserId { get; set; } = string.Empty;
