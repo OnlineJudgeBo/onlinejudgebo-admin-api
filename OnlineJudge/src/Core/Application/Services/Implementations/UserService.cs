@@ -82,9 +82,13 @@ public class UserService : IUserService
     public async Task DeleteRoleAsync(CurrentUser currentUser, string userId, int roleId, int siteId)
     {
         EnsureSameSite(currentUser, siteId);
-        if (currentUser.Role != UserRolesEnum.Administrador)
+        // Teachers may take away Docente and Auxiliar, never Administrador (same rule as RolesController).
+        var roleName = (await _roleRepository.GetAllRolesAsync()).FirstOrDefault(role => role.RoleId == roleId)?.RoleName;
+        var teacherRole = currentUser.Role == UserRolesEnum.Docente
+            && roleName is nameof(UserRolesEnum.Docente) or nameof(UserRolesEnum.Auxiliar);
+        if (currentUser.Role != UserRolesEnum.Administrador && !teacherRole)
         {
-            throw new UnauthorizedAccessException("Only administrators can delete roles.");
+            throw new UnauthorizedAccessException("Only administrators can delete this role.");
         }
 
         await _userRepository.DeleteRoleAsync(userId, roleId, siteId);
