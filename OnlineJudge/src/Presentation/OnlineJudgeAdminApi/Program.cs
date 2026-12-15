@@ -170,6 +170,33 @@ using (var scope = app.Services.CreateScope())
           PRIMARY KEY (id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
         """);
+    // Real exams: the browser each student took the exam in, and the attempts the PHP client refused
+    // (ExamLabMiddleware). Staff release a student by deleting the exam_session row.
+    dbContext.Database.ExecuteSqlRaw("""
+        CREATE TABLE IF NOT EXISTS exam_session (
+          contest_id INT NOT NULL,
+          site_id INT NOT NULL,
+          user_id VARCHAR(48) NOT NULL,
+          device CHAR(32) NOT NULL,
+          ip VARCHAR(46) NOT NULL,
+          started_at DATETIME NOT NULL,
+          last_seen DATETIME NOT NULL,
+          PRIMARY KEY (contest_id, site_id, user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        """);
+    dbContext.Database.ExecuteSqlRaw("""
+        CREATE TABLE IF NOT EXISTS exam_event (
+          contest_id INT NOT NULL,
+          site_id INT NOT NULL,
+          user_id VARCHAR(48) NOT NULL,
+          ip VARCHAR(46) NOT NULL,
+          reason VARCHAR(16) NOT NULL,
+          attempts INT NOT NULL,
+          first_at DATETIME NOT NULL,
+          last_at DATETIME NOT NULL,
+          PRIMARY KEY (contest_id, site_id, user_id, ip, reason)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        """);
 
     var academicContext = scope.ServiceProvider.GetRequiredService<AcademicCatalogDbContext>();
     academicContext.Database.ExecuteSqlRaw("""

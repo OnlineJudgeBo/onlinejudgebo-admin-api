@@ -386,6 +386,28 @@ public class ContestsRepository : IContestsRepository
         ).ToListAsync();
     }
 
+    public async Task<IReadOnlyCollection<ExamSessionItem>> GetExamSessionsAsync(int contestId, int siteId)
+    {
+        return await _context.Database.SqlQuery<ExamSessionItem>($"""
+            SELECT user_id AS UserId, ip AS Ip, started_at AS StartedAt, last_seen AS LastSeen
+            FROM exam_session WHERE contest_id = {contestId} AND site_id = {siteId}
+            """).ToListAsync();
+    }
+
+    public async Task<IReadOnlyCollection<ExamEventItem>> GetExamEventsAsync(int contestId, int siteId)
+    {
+        return await _context.Database.SqlQuery<ExamEventItem>($"""
+            SELECT user_id AS UserId, ip AS Ip, reason AS Reason, attempts AS Attempts, first_at AS FirstAt, last_at AS LastAt
+            FROM exam_event WHERE contest_id = {contestId} AND site_id = {siteId}
+            """).ToListAsync();
+    }
+
+    public Task<int> DeleteExamSessionAsync(int contestId, int siteId, string userId)
+    {
+        return _context.Database.ExecuteSqlAsync(
+            $"DELETE FROM exam_session WHERE contest_id = {contestId} AND site_id = {siteId} AND user_id = {userId}");
+    }
+
     public async Task<IReadOnlyCollection<ContestSubmissionExportItem>> GetSubmissionsForExportAsync(int contestId, int siteId)
     {
         return await (

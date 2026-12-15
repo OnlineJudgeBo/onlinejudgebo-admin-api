@@ -190,7 +190,19 @@ public class ContestService : IContestService
 
         var activity = await _contestRepository.GetExamActivityAsync(contestId, currentUser.SiteId, contest.StartTime, contest.EndTime);
         var similar = await _contestRepository.GetSimilarityAsync(contestId, currentUser.SiteId);
-        return ExamActivityAnalyzer.Analyze(contest, activity, DateTime.Now, similar);
+        var monitor = ExamActivityAnalyzer.Analyze(contest, activity, DateTime.Now, similar);
+        monitor.Sessions = await _contestRepository.GetExamSessionsAsync(contestId, currentUser.SiteId);
+        monitor.Events = (await _contestRepository.GetExamEventsAsync(contestId, currentUser.SiteId))
+            .OrderByDescending(item => item.LastAt).ToList();
+        return monitor;
+    }
+
+    // Unties a student from the browser they started the exam in, so the next one they open takes over.
+    public async Task ReleaseExamSessionAsync(int contestId, string userId, CurrentUser currentUser)
+    {
+        _ = await _contestRepository.GetContestByIdAsync(contestId, currentUser.SiteId)
+            ?? throw new KeyNotFoundException("Concurso no encontrado.");
+        await _contestRepository.DeleteExamSessionAsync(contestId, currentUser.SiteId, userId);
     }
 
     private static void EnsureContestMetadata(Contest contest)

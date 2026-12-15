@@ -44,6 +44,39 @@ public sealed class ExamMonitorResponse
     public IReadOnlyCollection<ExamMonitorAlert> Alerts { get; set; } = Array.Empty<ExamMonitorAlert>();
 
     public IReadOnlyCollection<ExamMonitorParticipant> Participants { get; set; } = Array.Empty<ExamMonitorParticipant>();
+
+    // The browser each student is tied to (exam_session) and the attempts the PHP client refused (exam_event).
+    public IReadOnlyCollection<ExamSessionItem> Sessions { get; set; } = Array.Empty<ExamSessionItem>();
+
+    public IReadOnlyCollection<ExamEventItem> Events { get; set; } = Array.Empty<ExamEventItem>();
+}
+
+public sealed class ExamSessionItem
+{
+    public string UserId { get; set; } = string.Empty;
+
+    public string Ip { get; set; } = string.Empty;
+
+    public DateTime StartedAt { get; set; }
+
+    public DateTime LastSeen { get; set; }
+}
+
+public sealed class ExamEventItem
+{
+    // Empty for a visitor who was not logged in.
+    public string UserId { get; set; } = string.Empty;
+
+    public string Ip { get; set; } = string.Empty;
+
+    // "outside_lab" or "other_session".
+    public string Reason { get; set; } = string.Empty;
+
+    public int Attempts { get; set; }
+
+    public DateTime FirstAt { get; set; }
+
+    public DateTime LastAt { get; set; }
 }
 
 public sealed class ExamMonitorAlert
