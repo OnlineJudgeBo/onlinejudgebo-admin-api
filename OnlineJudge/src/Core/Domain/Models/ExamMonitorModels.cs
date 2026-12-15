@@ -72,6 +72,9 @@ public sealed class ExamEventItem
     // "outside_lab" or "other_session".
     public string Reason { get; set; } = string.Empty;
 
+    // exam_device cookie of the browser; empty when unknown.
+    public string Device { get; set; } = string.Empty;
+
     public int Attempts { get; set; }
 
     public DateTime FirstAt { get; set; }

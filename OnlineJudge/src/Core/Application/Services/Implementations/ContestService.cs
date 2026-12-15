@@ -205,6 +205,19 @@ public class ContestService : IContestService
         await _contestRepository.DeleteExamSessionAsync(contestId, currentUser.SiteId, userId);
     }
 
+    // Logs a user out of the PHP client: one browser (its exam_device cookie) or, with no device, all of them.
+    public async Task LogOutExamUserAsync(int contestId, string userId, string? device, CurrentUser currentUser)
+    {
+        _ = await _contestRepository.GetContestByIdAsync(contestId, currentUser.SiteId)
+            ?? throw new KeyNotFoundException("Concurso no encontrado.");
+        device = (device ?? string.Empty).Trim();
+        if (device.Length != 0 && !System.Text.RegularExpressions.Regex.IsMatch(device, "^[a-f0-9]{32}$"))
+        {
+            throw new ArgumentException("Dispositivo inválido.");
+        }
+        await _contestRepository.KickSessionsAsync(currentUser.SiteId, userId, device);
+    }
+
     private static void EnsureContestMetadata(Contest contest)
     {
         contest.ExamLabIps = ExamActivityAnalyzer.NormalizeLabIps(contest.ExamLabIps);

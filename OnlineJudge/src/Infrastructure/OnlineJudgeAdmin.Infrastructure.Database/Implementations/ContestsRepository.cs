@@ -397,9 +397,17 @@ public class ContestsRepository : IContestsRepository
     public async Task<IReadOnlyCollection<ExamEventItem>> GetExamEventsAsync(int contestId, int siteId)
     {
         return await _context.Database.SqlQuery<ExamEventItem>($"""
-            SELECT user_id AS UserId, ip AS Ip, reason AS Reason, attempts AS Attempts, first_at AS FirstAt, last_at AS LastAt
+            SELECT user_id AS UserId, ip AS Ip, reason AS Reason, device AS Device, attempts AS Attempts, first_at AS FirstAt, last_at AS LastAt
             FROM exam_event WHERE contest_id = {contestId} AND site_id = {siteId}
             """).ToListAsync();
+    }
+
+    public Task<int> KickSessionsAsync(int siteId, string userId, string device)
+    {
+        return _context.Database.ExecuteSqlAsync($"""
+            INSERT INTO session_kick (site_id, user_id, device, kicked_at) VALUES ({siteId}, {userId}, {device}, NOW())
+            ON DUPLICATE KEY UPDATE kicked_at = NOW()
+            """);
     }
 
     public Task<int> DeleteExamSessionAsync(int contestId, int siteId, string userId)

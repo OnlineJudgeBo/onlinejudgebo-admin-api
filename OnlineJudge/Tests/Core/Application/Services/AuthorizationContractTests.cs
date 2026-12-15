@@ -115,6 +115,8 @@ public class AuthorizationContractTests
         ["LabLoginController.LoginAsync [POST login]"] = "anonymous",
         ["ContestsController.GetClientIp [GET client-ip]"] = "roles:Administrador,Auxiliar,Docente",
         ["ContestsController.GetExamMonitorAsync [GET {contestId:int}/exam-monitor]"] = "roles:Administrador,Auxiliar,Docente",
+        ["ContestsController.LogOutExamUserAsync [POST {contestId:int}/exam-sessions/{userId}/logout]"] = "roles:Administrador,Auxiliar,Docente",
+        ["ContestsController.ReleaseExamSessionAsync [DELETE {contestId:int}/exam-sessions/{userId}]"] = "roles:Administrador,Auxiliar,Docente",
         ["ContestsController.PromoteContestAsync [PUT {contestId:int}/promote]"] = "roles:Administrador,Auxiliar,Docente",
         ["ContestsController.UpdateContestAsync [PUT {contestId:int}]"] = "roles:Administrador,Auxiliar,Docente",
         ["ContestsController.DeleteContestAsync [DELETE {contestId:int}]"] = "roles:Administrador,Auxiliar,Docente & Administrador",

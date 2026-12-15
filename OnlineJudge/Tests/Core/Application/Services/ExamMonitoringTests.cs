@@ -15,6 +15,12 @@ using static RepositoryTestSupport;
 public class ExamMonitorServiceTests
 {
     private readonly Mock<IContestsRepository> _contests = new();
+
+    public ExamMonitorServiceTests()
+    {
+        _contests.Setup(item => item.GetExamSessionsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(Array.Empty<ExamSessionItem>());
+        _contests.Setup(item => item.GetExamEventsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(Array.Empty<ExamEventItem>());
+    }
     private readonly Mock<IUserRepository> _users = new();
 
     private ContestService Service => new(_contests.Object, Mock.Of<IProblemRepository>(), Mock.Of<IPrivilegeRepository>(), _users.Object, Mock.Of<IValidator<Problem>>());

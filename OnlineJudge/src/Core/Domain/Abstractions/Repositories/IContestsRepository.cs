@@ -17,5 +17,6 @@ public interface IContestsRepository
     public Task<IReadOnlyCollection<ExamSessionItem>> GetExamSessionsAsync(int contestId, int siteId);
     public Task<IReadOnlyCollection<ExamEventItem>> GetExamEventsAsync(int contestId, int siteId);
     public Task<int> DeleteExamSessionAsync(int contestId, int siteId, string userId);
+    public Task<int> KickSessionsAsync(int siteId, string userId, string device);
     public Task<IReadOnlyCollection<ContestSubmissionExportItem>> GetSubmissionsForExportAsync(int contestId, int siteId);
 }
