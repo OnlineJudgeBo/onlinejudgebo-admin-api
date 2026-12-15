@@ -90,6 +90,16 @@ public class ExamMonitorServiceTests
         Assert.Equal("200.87.1.10, 10.0.0.0/8", created.ExamLabIps);
         await Assert.ThrowsAsync<ArgumentException>(() => Service.CreateContestAsync("teacher", invalid, null!, 1));
         await Assert.ThrowsAsync<ArgumentException>(() => Service.UpdateContestAsync(5, Contest(isExam: true, labIps: "999.1.1.1"), null!, 1));
+        await Assert.ThrowsAsync<ArgumentException>(() => Service.UpdateContestAsync(5, Contest(isExam: true, labIps: "10.0.0.1/33"), null!, 1));
+    }
+
+    [Fact]
+    public void LabRangeWithHostBits_MeansItsNetwork()
+    {
+        Assert.Equal("166.114.143.0/24, 166.114.143.18", OnlineJudgeAdmin.Core.Application.Services.Helpers.ExamActivityAnalyzer.NormalizeLabIps("166.114.143.95/24\n166.114.143.18"));
+        var network = Assert.Single(OnlineJudgeAdmin.Core.Application.Services.Helpers.ExamActivityAnalyzer.ParseLabIps("166.114.143.95/24"));
+        Assert.True(network.Contains(System.Net.IPAddress.Parse("166.114.143.200")));
+        Assert.False(network.Contains(System.Net.IPAddress.Parse("166.114.144.1")));
     }
 }
 
