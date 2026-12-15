@@ -9,7 +9,8 @@ namespace OnlineJudgeAdminApi.Controllers;
 
 [ApiController]
 [Route("/api/[controller]")]
-[Authorize(Roles = AuthorizationRoles.Administrador)]
+// Administrators manage every role; teachers only give and take Docente and Auxiliar.
+[Authorize(Roles = AuthorizationRoles.Administrador + "," + AuthorizationRoles.Docente)]
 public class RolesController : ControllerBase
 {
     private readonly IRoleService _roleService;
@@ -41,6 +42,10 @@ public class RolesController : ControllerBase
     [HttpPost("{userId}/{role}")]
     public async Task<IActionResult> AddRoleToUserAsync(string userId, int role)
     {
+        if (!await CanManageAsync(role))
+        {
+            return Forbid();
+        }
         await _roleService.AddRoleToUserAsync(userId, role, _currentUser.SiteId);
         return Ok();
     }
@@ -48,7 +53,21 @@ public class RolesController : ControllerBase
     [HttpDelete("{userId}/{role}")]
     public async Task<IActionResult> RemoveRoleFromUserAsync(string userId, int role)
     {
+        if (!await CanManageAsync(role))
+        {
+            return Forbid();
+        }
         await _roleService.RemoveRoleFromUserAsync(userId, role, _currentUser.SiteId);
         return Ok();
+    }
+
+    private async Task<bool> CanManageAsync(int roleId)
+    {
+        if (_currentUser.Role == UserRolesEnum.Administrador)
+        {
+            return true;
+        }
+        var name = (await _roleService.GetAllRolesAsync()).FirstOrDefault(item => item.RoleId == roleId)?.RoleName;
+        return name is AuthorizationRoles.Docente or AuthorizationRoles.Auxiliar;
     }
 }

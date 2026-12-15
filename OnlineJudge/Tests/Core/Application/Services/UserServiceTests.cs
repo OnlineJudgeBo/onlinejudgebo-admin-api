@@ -87,13 +87,24 @@ public class UserServiceTests
     }
 
     [Fact]
-    public async Task DeleteRoleAsync_RejectsNonPrivilegedRole()
+    public async Task DeleteRoleAsync_TeacherRemovesOnlyDocenteOrAuxiliar()
     {
-        var service = CreateService();
+        var userRepository = new Mock<IUserRepository>();
+        var roleRepository = new Mock<IRoleRepository>();
+        roleRepository.Setup(item => item.GetAllRolesAsync()).ReturnsAsync(new[]
+        {
+            new Role { RoleId = 1, RoleName = "Administrador" },
+            new Role { RoleId = 2, RoleName = "Docente" },
+            new Role { RoleId = 3, RoleName = "Auxiliar" }
+        });
+        var service = CreateService(userRepository.Object, roleRepository.Object);
 
-        var error = await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.DeleteRoleAsync(User("teacher", UserRolesEnum.Docente), "student", 2, 1));
+        await service.DeleteRoleAsync(User("teacher", UserRolesEnum.Docente), "helper", 3, 1);
+        await service.DeleteRoleAsync(User("teacher", UserRolesEnum.Docente), "other", 2, 1);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.DeleteRoleAsync(User("teacher", UserRolesEnum.Docente), "admin", 1, 1));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.DeleteRoleAsync(User("aux", UserRolesEnum.Auxiliar), "helper", 3, 1));
 
-        Assert.Equal("Only administrators can delete roles.", error.Message);
+        userRepository.Verify(item => item.DeleteRoleAsync(It.IsAny<string>(), It.IsAny<int>(), 1), Times.Exactly(2));
     }
 
     [Fact]

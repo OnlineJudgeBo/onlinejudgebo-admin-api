@@ -203,10 +203,10 @@ public class AuthorizationContractTests
         ["BlockRulesController.DeleteAsync [DELETE {id:int}]"] = "roles:Administrador,Auxiliar,Docente",
         ["BlockRulesController.GetAllAsync [GET ]"] = "roles:Administrador,Auxiliar,Docente",
         ["BlockRulesController.GetRecentRequestsAsync [GET requests]"] = "roles:Administrador,Auxiliar,Docente",
-        ["RolesController.AddRoleToUserAsync [POST {userId}/{role}]"] = "roles:Administrador",
-        ["RolesController.GetAllRolesAsync [GET rolesAvailable]"] = "roles:Administrador",
-        ["RolesController.GetUserRolesAsync [GET ]"] = "roles:Administrador",
-        ["RolesController.RemoveRoleFromUserAsync [DELETE {userId}/{role}]"] = "roles:Administrador",
+        ["RolesController.AddRoleToUserAsync [POST {userId}/{role}]"] = "roles:Administrador,Docente",
+        ["RolesController.GetAllRolesAsync [GET rolesAvailable]"] = "roles:Administrador,Docente",
+        ["RolesController.GetUserRolesAsync [GET ]"] = "roles:Administrador,Docente",
+        ["RolesController.RemoveRoleFromUserAsync [DELETE {userId}/{role}]"] = "roles:Administrador,Docente",
         ["ScheduleController.CreateSchedule [POST ]"] = "roles:Administrador,Auxiliar,Docente",
         ["ScheduleController.DeleteSchedule [DELETE {id}]"] = "roles:Administrador,Auxiliar,Docente",
         ["ScheduleController.GetSchedules [GET ]"] = "roles:Administrador,Auxiliar,Docente",
@@ -260,7 +260,6 @@ public class AuthorizationContractTests
     }
 
     [Theory]
-    [InlineData("RolesController")]
     [InlineData("ProblemsController.ExportProblemAsync")]
     [InlineData("ProblemsController.ImportProblemAsync")]
     [InlineData("ProblemsController.ReimportProblemAsync")]
