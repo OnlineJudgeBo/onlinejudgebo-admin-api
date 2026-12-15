@@ -12,4 +12,5 @@ public interface IContestService
     public Task DeleteContestAsync(int contestId, int siteId);
     public Task RestoreContestAsync(int contestId, int siteId);
     public Task<ExamMonitorResponse> GetExamMonitorAsync(int contestId, CurrentUser currentUser);
+    public Task ReleaseExamSessionAsync(int contestId, string userId, CurrentUser currentUser);
 }

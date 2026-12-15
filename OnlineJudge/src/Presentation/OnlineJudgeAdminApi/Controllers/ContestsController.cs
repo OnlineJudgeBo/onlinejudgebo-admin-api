@@ -70,6 +70,13 @@ public class ContestsController : ControllerBase
         return Ok(await _contestService.GetExamMonitorAsync(contestId, _currentUser));
     }
 
+    [HttpDelete("{contestId:int}/exam-sessions/{userId}")]
+    public async Task<IActionResult> ReleaseExamSessionAsync(int contestId, string userId)
+    {
+        await _contestService.ReleaseExamSessionAsync(contestId, userId, _currentUser);
+        return NoContent();
+    }
+
     [HttpPut("{contestId:int}/promote")]
     public async Task<IActionResult> PromoteContestAsync(int contestId)
     {
