@@ -441,6 +441,57 @@ public class ContestsRepository : IContestsRepository
             """).ToListAsync();
     }
 
+    // Lab IPs ("" when none) of the contest while it runs as a real exam; null otherwise. Database time, like the PHP client.
+    public async Task<string?> GetRunningExamLabIpsAsync(int contestId)
+    {
+        var rows = await _context.Database.SqlQuery<RunningExamRow>($"""
+            SELECT COALESCE(exam_lab_ips, '') AS LabIps FROM contest
+            WHERE contest_id = {contestId} AND is_exam = 1 AND NOW() BETWEEN start_time AND end_time
+            """).ToListAsync();
+        return rows.Count == 0 ? null : rows[0].LabIps;
+    }
+
+    // Ties the student to this device the first time; returns the device the exam belongs to.
+    public async Task<ExamDeviceRow?> TieExamDeviceAsync(int contestId, int siteId, string userId, string device, string ip)
+    {
+        await _context.Database.ExecuteSqlAsync($"""
+            INSERT IGNORE INTO exam_session (contest_id, site_id, user_id, device, ip, started_at, last_seen)
+            VALUES ({contestId}, {siteId}, {userId}, {device}, {ip}, NOW(), NOW())
+            """);
+        var rows = await _context.Database.SqlQuery<ExamDeviceRow>($"""
+            SELECT device AS Device, ip AS Ip, started_at AS StartedAt FROM exam_session
+            WHERE contest_id = {contestId} AND site_id = {siteId} AND user_id = {userId}
+            """).ToListAsync();
+        if (rows.Count == 1 && rows[0].Device == device)
+        {
+            await _context.Database.ExecuteSqlAsync($"""
+                UPDATE exam_session SET ip = {ip}, last_seen = NOW()
+                WHERE contest_id = {contestId} AND site_id = {siteId} AND user_id = {userId}
+                """);
+        }
+        return rows.FirstOrDefault();
+    }
+
+    public Task<int> CountExamAttemptAsync(int contestId, int siteId, string userId, string ip, string device, string reason)
+    {
+        return _context.Database.ExecuteSqlAsync($"""
+            INSERT INTO exam_event (contest_id, site_id, user_id, ip, reason, device, attempts, first_at, last_at)
+            VALUES ({contestId}, {siteId}, {userId}, {ip}, {reason}, {device}, 1, NOW(), NOW())
+            ON DUPLICATE KEY UPDATE attempts = attempts + 1, last_at = NOW(), device = VALUES(device)
+            """);
+    }
+
+    // A token issued before staff logged the user out (all devices, or this one) is no longer valid.
+    public async Task<bool> IsSessionKickedAsync(int siteId, string userId, string device, long issuedAtUnix)
+    {
+        var rows = await _context.Database.SqlQuery<int>($"""
+            SELECT 1 AS Value FROM session_kick
+            WHERE site_id = {siteId} AND user_id = {userId} AND device IN ('', {device}) AND kicked_at >= FROM_UNIXTIME({issuedAtUnix})
+            LIMIT 1
+            """).ToListAsync();
+        return rows.Count > 0;
+    }
+
     public Task<int> KickSessionsAsync(int siteId, string userId, string device)
     {
         return _context.Database.ExecuteSqlAsync($"""
