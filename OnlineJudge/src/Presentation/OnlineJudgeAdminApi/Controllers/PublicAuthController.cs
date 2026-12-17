@@ -133,7 +133,11 @@ public class PublicAuthController : ControllerBase
             {
                 new Claim(ClaimTypes.NameIdentifier, user.UserId),
                 new Claim(ClaimTypes.Role, user.Role),
-                new Claim("site_id", user.SiteId.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                new Claim("site_id", user.SiteId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                // Issued-at: a logout from the exam monitor rejects tokens issued before it.
+                new Claim(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Iat,
+                    DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ClaimValueTypes.Integer64)
             },
             expires: expiresAtUtc,
             signingCredentials: credentials);

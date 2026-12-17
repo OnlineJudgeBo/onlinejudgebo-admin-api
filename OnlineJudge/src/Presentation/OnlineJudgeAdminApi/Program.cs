@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using OnlineJudgeAdmin.Core.Domain.Abstractions.Repositories;
+using OnlineJudgeAdmin.Core.Application.Services.Implementations;
 using OnlineJudgeAdmin.Infrastructure.Boca.DependencyInjection;
 using OnlineJudgeAdmin.Infrastructure.Http.DependencyInjection;
 using OnlineJudgeAdmin.Infrastructure.Database.DependencyInjection;
@@ -77,6 +80,33 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 }
 
                 return Task.CompletedTask;
+            },
+            // Staff logged this user out from the exam monitor (session_kick) after the token was issued.
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal;
+                var userId = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userId) || !int.TryParse(principal!.FindFirst("site_id")?.Value, out var siteId))
+                {
+                    return;
+                }
+                // Tokens without iat (older ones) count from their expiry minus the configured lifetime.
+                var issuedAt = long.TryParse(principal.FindFirst("iat")?.Value, out var iat)
+                    ? iat
+                    : new DateTimeOffset(context.SecurityToken.ValidTo).AddHours(-Math.Max(builder.Configuration.GetValue<int?>("Jwt:ExpiresHours") ?? 8, 1)).ToUnixTimeSeconds();
+                var device = context.HttpContext.Request.Headers[ExamGuardAttribute.DeviceHeader].FirstOrDefault();
+                try
+                {
+                    var contests = context.HttpContext.RequestServices.GetRequiredService<IContestsRepository>();
+                    if (await contests.IsSessionKickedAsync(siteId, userId, ExamAccessService.IsDevice(device) ? device! : string.Empty, issuedAt))
+                    {
+                        context.Fail("Tu sesión fue cerrada por el docente del examen.");
+                    }
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    // session_kick missing or database down: the request goes on as before
+                }
             },
             OnAuthenticationFailed = context =>
             {

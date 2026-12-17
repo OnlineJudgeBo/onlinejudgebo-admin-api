@@ -99,6 +99,33 @@ public sealed class ExamAlertItem
     public DateTime LastAt { get; set; }
 }
 
+// Why a student may not open a running exam from this request (same rules as the PHP ExamLabMiddleware).
+public sealed class ExamRefusal
+{
+    public string Code { get; set; } = "EXAM_LOCKED";
+
+    // "outside_lab" or "other_session".
+    public string Reason { get; set; } = string.Empty;
+
+    public string Message { get; set; } = string.Empty;
+
+    public string Ip { get; set; } = string.Empty;
+}
+
+public sealed class RunningExamRow
+{
+    public string LabIps { get; set; } = string.Empty;
+}
+
+public sealed class ExamDeviceRow
+{
+    public string Device { get; set; } = string.Empty;
+
+    public string Ip { get; set; } = string.Empty;
+
+    public DateTime StartedAt { get; set; }
+}
+
 public sealed class ExamSessionItem
 {
     public string UserId { get; set; } = string.Empty;
