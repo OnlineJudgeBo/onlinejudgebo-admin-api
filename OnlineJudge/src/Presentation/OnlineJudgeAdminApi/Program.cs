@@ -122,7 +122,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
                 context.Response.StatusCode = 401;
                 context.Response.ContentType = "application/json";
-                var result = JsonSerializer.Serialize(new { error = "Token inválido o expirado" });
+                // A logout from the exam monitor says so; any other failure keeps the generic message.
+                var kicked = context.AuthenticateFailure?.Message is { } reason && reason.StartsWith("Tu sesión fue cerrada", StringComparison.Ordinal);
+                var result = JsonSerializer.Serialize(new { error = kicked ? context.AuthenticateFailure!.Message : "Token inválido o expirado" });
                 return context.Response.WriteAsync(result);
             },
         };
