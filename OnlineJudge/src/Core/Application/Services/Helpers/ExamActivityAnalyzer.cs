@@ -214,7 +214,7 @@ public static class ExamActivityAnalyzer
                 key(first.Ip) != key(second.Ip) && second.Time - first.Time <= ConcurrentActivityWindow)
             .Any(concurrent => concurrent);
 
-    private static IEnumerable<string> SplitLabIps(string? labIps) =>
+    public static IEnumerable<string> SplitLabIps(string? labIps) =>
         (labIps ?? string.Empty)
             .Split(new[] { ',', ';', '\n', '\r', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

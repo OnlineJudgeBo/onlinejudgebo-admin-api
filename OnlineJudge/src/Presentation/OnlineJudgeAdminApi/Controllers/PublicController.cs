@@ -30,6 +30,7 @@ public class PublicController : ControllerBase
     }
 
     [AllowAnonymous]
+    [ExamGuard]
     [HttpGet("problems")]
     public async Task<IActionResult> GetProblemsAsync(
         [FromQuery] int siteId = 1,
@@ -69,6 +70,7 @@ public class PublicController : ControllerBase
     }
 
     [AllowAnonymous]
+    [ExamGuard]
     [HttpGet("contests/{contestId:int}/problems/{contestProblemId}")]
     public async Task<IActionResult> GetContestProblemDetailAsync(int contestId, string contestProblemId, [FromQuery] int siteId = 1)
     {
@@ -107,6 +109,7 @@ public class PublicController : ControllerBase
     }
 
     [AllowAnonymous]
+    [ExamGuard]
     [HttpGet("contests/{contestId:int}/report")]
     public async Task<IActionResult> GetContestReportAsync(int contestId, [FromQuery] int siteId = 1)
     {
@@ -254,6 +257,7 @@ public class PublicController : ControllerBase
     }
 
     [Authorize]
+    [ExamGuard]
     [HttpPost("submit")]
     public async Task<IActionResult> SubmitAsync(PublicSubmissionForCreation submissionForCreation)
     {
