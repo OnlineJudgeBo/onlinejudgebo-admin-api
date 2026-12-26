@@ -179,6 +179,16 @@ public class UserRepository : IUserRepository
                 foreach (var (table, column) in AcademicTablesWithUserId)
                     await RenameColumnAsync(_context, $"`{academicSchema}`.{table}", column, newUserId, userId);
 
+            // A hidden username is settled by any rename of its placeholder account (also the admin's profile edit).
+            try
+            {
+                await _context.Database.ExecuteSqlRawAsync(
+                    "UPDATE user_rename SET new_user_id = {0}, renamed_at = NOW() WHERE user_id = {1} AND renamed_at IS NULL", newUserId, userId);
+            }
+            catch (DbException ex) when (IsMissingTable(ex))
+            {
+            }
+
             if (alsoInTransaction != null)
                 await alsoInTransaction();
 
@@ -252,8 +262,6 @@ public class UserRepository : IUserRepository
     {
         await RenameAsync(newUserId, placeholder, siteId, async () =>
         {
-            await _context.Database.ExecuteSqlRawAsync(
-                "UPDATE user_rename SET new_user_id = {0}, renamed_at = NOW() WHERE user_id = {1} AND renamed_at IS NULL", newUserId, placeholder);
             await _context.Database.ExecuteSqlRawAsync("UPDATE user_profiles SET nick = {0} WHERE user_id = {1}", nick, newUserId);
         });
     }
