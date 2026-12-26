@@ -111,6 +111,23 @@ public class PublicAuthController : ControllerBase
         }
     }
 
+    // The owner of a hidden username picks a new one; the answer is a fresh token for the new name.
+    [Authorize]
+    [HttpPost("rename")]
+    public async Task<IActionResult> RenameAsync(ChooseUserNameRequest request, [FromServices] IUserNameService userNames)
+    {
+        var currentUser = _userClaimsHelper.GetUserContextRole();
+        try
+        {
+            var newUserId = await userNames.ChooseAsync(currentUser, request.UserId);
+            return Ok(CreateAuthResponse(await _publicService.GetAuthenticatedUserAsync(new CurrentUser { UserId = newUserId, SiteId = currentUser.SiteId, Role = currentUser.Role })));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new ErrorDetails { StatusCode = 400, Message = ex.Message });
+        }
+    }
+
     [Authorize]
     [HttpGet("me")]
     public async Task<IActionResult> MeAsync()

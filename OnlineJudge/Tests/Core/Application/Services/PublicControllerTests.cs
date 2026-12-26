@@ -121,7 +121,7 @@ public class PublicControllerTests
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => controller.RegisterForContestAsync(5));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => controller.GetOwnSubmissionsAsync());
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => controller.SubmitAsync(new PublicSubmissionForCreation()));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => controller.SubmitAsync(new PublicSubmissionForCreation(), Mock.Of<IUserNameService>()));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => controller.GetSubmissionStatusAsync(1));
         _service.VerifyNoOtherCalls();
     }
@@ -150,7 +150,7 @@ public class PublicControllerTests
             ContestId = 5, Num = 0, CourseId = 3, AssignmentId = 4, FileName = "a.cpp"
         };
 
-        await Controller(context).SubmitAsync(dto);
+        await Controller(context).SubmitAsync(dto, Mock.Of<IUserNameService>());
 
         _service.Verify(item => item.SubmitAsync(It.IsAny<CurrentUser>(), It.Is<PublicSubmissionRequest>(r =>
             r.ProblemId == 1000 && r.ContestProblemId == "A" && r.SourceCode == "int main(){}" && r.LanguageId == 1
