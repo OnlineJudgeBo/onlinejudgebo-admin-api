@@ -259,9 +259,17 @@ public class PublicController : ControllerBase
     [Authorize]
     [ExamGuard]
     [HttpPost("submit")]
-    public async Task<IActionResult> SubmitAsync(PublicSubmissionForCreation submissionForCreation)
+    public async Task<IActionResult> SubmitAsync(PublicSubmissionForCreation submissionForCreation, [FromServices] IUserNameService userNames)
     {
         var currentUser = _userClaimsHelper.GetUserContextRole();
+        if (await userNames.IsPendingAsync(currentUser.UserId))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                code = "RENAME_REQUIRED",
+                message = "Tu nombre de usuario está oculto. Elige un nombre nuevo para volver a enviar soluciones."
+            });
+        }
         var request = new PublicSubmissionRequest
         {
             ProblemId = submissionForCreation.ProblemId,

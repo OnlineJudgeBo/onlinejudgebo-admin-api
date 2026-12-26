@@ -256,6 +256,25 @@ using (var scope = app.Services.CreateScope())
           PRIMARY KEY (site_id, user_id, device)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
         """);
+    // Usernames hidden by an administrator: the account is renamed to user_id (a placeholder) until its
+    // owner, who still logs in with old_user_id, picks new_user_id. Old names stay reserved.
+    dbContext.Database.ExecuteSqlRaw("""
+        CREATE TABLE IF NOT EXISTS user_rename (
+          id INT NOT NULL AUTO_INCREMENT,
+          site_id INT NOT NULL,
+          old_user_id VARCHAR(48) NOT NULL,
+          user_id VARCHAR(48) NOT NULL,
+          old_nick VARCHAR(100) NOT NULL DEFAULT '',
+          reason VARCHAR(255) NULL,
+          hidden_by VARCHAR(48) NOT NULL,
+          hidden_at DATETIME NOT NULL,
+          new_user_id VARCHAR(48) NULL,
+          renamed_at DATETIME NULL,
+          PRIMARY KEY (id),
+          KEY idx_user_rename_user (user_id),
+          KEY idx_user_rename_old (old_user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        """);
 
     var academicContext = scope.ServiceProvider.GetRequiredService<AcademicCatalogDbContext>();
     academicContext.Database.ExecuteSqlRaw("""

@@ -133,6 +133,7 @@ public class UserRepository : IUserRepository
         ("user_activity", "user_id"), ("solution", "user_id"), ("contest_user", "user_id"),
         ("privilege", "user_id"), ("news", "user_id"), ("custom_input", "user_id"),
         ("loginlog", "user_id"), ("online_history", "user_id"),
+        ("exam_session", "user_id"), ("exam_event", "user_id"), ("exam_action", "user_id"),
     };
 
     private static readonly (string Table, string Column)[] AcademicTablesWithUserId =
@@ -144,7 +145,14 @@ public class UserRepository : IUserRepository
 
     public async Task<User> UpdateUser(User userToUpdate, string userId, int siteId)
     {
-        string newUserId = userToUpdate.UserId;
+        await RenameAsync(userToUpdate.UserId, userId, siteId);
+        return _mapper.Map<User>(userToUpdate);
+    }
+
+    // alsoInTransaction runs after the rename, inside the same transaction (the academic tables of a
+    // separate server are renamed after commit).
+    private async Task RenameAsync(string newUserId, string userId, int siteId, Func<Task>? alsoInTransaction = null)
+    {
         bool isMySql = _context.Database.IsMySql();
         var appConnection = _context.Database.GetDbConnection();
         var academicConnection = _academicContext.Database.GetDbConnection();
@@ -171,6 +179,19 @@ public class UserRepository : IUserRepository
                 foreach (var (table, column) in AcademicTablesWithUserId)
                     await RenameColumnAsync(_context, $"`{academicSchema}`.{table}", column, newUserId, userId);
 
+            // A hidden username is settled by any rename of its placeholder account (also the admin's profile edit).
+            try
+            {
+                await _context.Database.ExecuteSqlRawAsync(
+                    "UPDATE user_rename SET new_user_id = {0}, renamed_at = NOW() WHERE user_id = {1} AND renamed_at IS NULL", newUserId, userId);
+            }
+            catch (DbException ex) when (IsMissingTable(ex))
+            {
+            }
+
+            if (alsoInTransaction != null)
+                await alsoInTransaction();
+
             await transaction.CommitAsync();
         }
         finally
@@ -182,8 +203,67 @@ public class UserRepository : IUserRepository
         if (academicSchema == null)
             foreach (var (table, column) in AcademicTablesWithUserId)
                 await RenameColumnAsync(_academicContext, table, column, newUserId, userId);
+    }
 
-        return _mapper.Map<User>(userToUpdate);
+    public async Task<UserContact?> GetContactAsync(string userId, int siteId)
+    {
+        return await (
+            from user in _context.Users
+            join profile in _context.UserProfiles on user.UserId equals profile.UserId into profiles
+            from profile in profiles.DefaultIfEmpty()
+            where user.UserId == userId && user.SiteId == siteId
+            select new UserContact(user.UserId, profile != null ? profile.Email : null, profile != null ? profile.Nick : "")
+        ).FirstOrDefaultAsync();
+    }
+
+    // Hidden username: the account is renamed to a neutral placeholder at once, so the old name disappears
+    // from every ranking and list; the user logs in with the old name (or email) and must pick a new one.
+    // The old name's sessions are closed through session_kick (PHP and React check it).
+    public async Task HideUserNameAsync(string userId, string placeholder, int siteId, string? reason, string hiddenBy)
+    {
+        await RenameAsync(placeholder, userId, siteId, async () =>
+        {
+            await _context.Database.ExecuteSqlRawAsync(
+                """
+                INSERT INTO user_rename (site_id, old_user_id, user_id, old_nick, reason, hidden_by, hidden_at)
+                SELECT {0}, {1}, {2}, COALESCE((SELECT nick FROM user_profiles WHERE user_id = {2} LIMIT 1), ''), {3}, {4}, NOW()
+                """, siteId, userId, placeholder, (object?)reason ?? DBNull.Value, hiddenBy);
+            await _context.Database.ExecuteSqlRawAsync("UPDATE user_profiles SET nick = 'Usuario oculto' WHERE user_id = {0}", placeholder);
+            await _context.Database.ExecuteSqlRawAsync(
+                """
+                INSERT INTO session_kick (site_id, user_id, device, kicked_at) VALUES ({0}, {1}, '', NOW())
+                ON DUPLICATE KEY UPDATE kicked_at = NOW()
+                """, siteId, userId);
+        });
+    }
+
+    public async Task<PendingRename?> GetPendingRenameAsync(string userId)
+    {
+        return await _context.Database.SqlQueryRaw<PendingRename>(
+            "SELECT old_user_id AS OldUserId, user_id AS UserId, old_nick AS OldNick FROM user_rename WHERE user_id = {0} AND renamed_at IS NULL LIMIT 1",
+            userId).FirstOrDefaultAsync();
+    }
+
+    public async Task<string?> GetHiddenAccountAsync(string oldUserId)
+    {
+        return await _context.Database.SqlQueryRaw<string>(
+            "SELECT user_id AS Value FROM user_rename WHERE old_user_id = {0} AND renamed_at IS NULL LIMIT 1",
+            oldUserId).FirstOrDefaultAsync();
+    }
+
+    // Names taken away stay reserved, so nobody registers them again.
+    public async Task<bool> IsHiddenNameAsync(string userId)
+    {
+        return await _context.Database.SqlQueryRaw<int>(
+            "SELECT 1 AS Value FROM user_rename WHERE old_user_id = {0} LIMIT 1", userId).AnyAsync();
+    }
+
+    public async Task CompleteRenameAsync(string placeholder, string newUserId, string nick, int siteId)
+    {
+        await RenameAsync(newUserId, placeholder, siteId, async () =>
+        {
+            await _context.Database.ExecuteSqlRawAsync("UPDATE user_profiles SET nick = {0} WHERE user_id = {1}", nick, newUserId);
+        });
     }
 
     private static async Task RenameColumnAsync(DbContext context, string table, string column, string newUserId, string oldUserId)

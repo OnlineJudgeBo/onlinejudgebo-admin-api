@@ -25,4 +25,16 @@ public interface IUserRepository
     public Task DeleteRoleAsync(string userId, int roleId, int siteId);
 
     public Task DeleteUserAsync(string userId, int siteId);
+
+    public Task<UserContact?> GetContactAsync(string userId, int siteId);
+
+    public Task HideUserNameAsync(string userId, string placeholder, int siteId, string? reason, string hiddenBy);
+
+    public Task<PendingRename?> GetPendingRenameAsync(string userId);
+
+    public Task<string?> GetHiddenAccountAsync(string oldUserId);
+
+    public Task<bool> IsHiddenNameAsync(string userId);
+
+    public Task CompleteRenameAsync(string placeholder, string newUserId, string nick, int siteId);
 }
