@@ -48,13 +48,13 @@ public class AccountEmailService : IAccountEmailService
             $"Tu nombre de usuario \"{oldUserId}\" no es apropiado para {AppName(siteId)}, que usan estudiantes de todas las edades.",
             string.IsNullOrWhiteSpace(reason) ? null : $"Motivo: {reason.Trim()}",
             "Tu cuenta y todos tus envíos siguen intactos, pero mientras tanto tu nombre aparece como \"Usuario oculto\" y no puedes enviar soluciones.",
-            $"Para arreglarlo, inicia sesión con tu usuario de siempre (o con este correo) y el sistema te pedirá elegir un nombre de usuario nuevo. Solo toma un minuto.",
+            $"Para arreglarlo, inicia sesión con tu usuario de siempre y el sistema te pedirá elegir un nombre de usuario nuevo. Solo toma un minuto.",
             "Gracias por entender.");
 
     public Task SendNameChangedAsync(int siteId, string email, string newUserId) =>
         SendAsync(siteId, email, newUserId, $"Tu nuevo nombre de usuario en {AppName(siteId)}",
             $"Hola {newUserId}:",
-            $"Listo, tu nombre de usuario ahora es \"{newUserId}\". Desde hoy inicia sesión con ese nombre (o con este correo); tu contraseña es la misma.",
+            $"Listo, tu nombre de usuario ahora es \"{newUserId}\". Desde hoy inicia sesión con ese nombre; tu contraseña es la misma.",
             "Tu cuenta vuelve a estar visible y ya puedes enviar soluciones.");
 
     private string AppName(int siteId) => Setting(siteId, "AppName", "WelcomeEmail:AppName") ?? "Juez Virtual";
