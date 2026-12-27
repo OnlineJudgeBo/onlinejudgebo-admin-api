@@ -108,11 +108,11 @@ public class RolesControllerTests
 
         Assert.IsType<OkObjectResult>(await controller.GetUserRolesAsync());
         Assert.IsType<OkObjectResult>(await controller.GetAllRolesAsync());
-        Assert.IsType<OkResult>(await controller.AddRoleToUserAsync("ana", 2));
+        Assert.IsType<OkResult>(await controller.AddRoleToUserAsync("ana", 2, Mock.Of<IAccountEmailService>()));
         Assert.IsType<OkResult>(await controller.RemoveRoleFromUserAsync("ana", 2));
 
         service.Verify(item => item.GetUserRolesAsync(5), Times.Once);
-        service.Verify(item => item.GetAllRolesAsync(), Times.Once);
+        service.Verify(item => item.GetAllRolesAsync(), Times.Exactly(2)); // listing + the role name for the email
         service.Verify(item => item.AddRoleToUserAsync("ana", 2, 5), Times.Once);
         service.Verify(item => item.RemoveRoleFromUserAsync("ana", 2, 5), Times.Once);
     }

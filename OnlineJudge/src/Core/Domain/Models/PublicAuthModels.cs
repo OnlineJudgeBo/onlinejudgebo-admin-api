@@ -13,6 +13,9 @@ public class PublicAuthenticatedUser
     public string Role { get; set; } = nameof(UserRolesEnum.Invitado);
 
     public int SiteId { get; set; }
+
+    // The username was hidden by an administrator: the client must ask for a new one before anything else.
+    public bool RenameRequired { get; set; }
 }
 
 public class PublicPasswordRecoveryTarget

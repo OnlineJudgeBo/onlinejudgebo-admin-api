@@ -168,6 +168,7 @@ public class AuthorizationContractTests
         ["PublicAuthController.LoginAsync [POST login]"] = "anonymous",
         ["PublicAuthController.MeAsync [GET me]"] = "authenticated",
         ["PublicAuthController.RegisterAsync [POST register]"] = "anonymous",
+        ["PublicAuthController.RenameAsync [POST rename]"] = "authenticated",
         ["PublicAuthController.RequestPasswordRecoveryAsync [POST password-recovery/request]"] = "anonymous",
         ["PublicController.DownloadOwnSourceCodesAsync [GET submissions/mine/source-codes.zip]"] = "authenticated",
         ["PublicController.GetContestProblemDetailAsync [GET contests/{contestId:int}/problems/{contestProblemId}]"] = "anonymous",
@@ -245,6 +246,7 @@ public class AuthorizationContractTests
         ["UsersController.DeleteRole [DELETE {userId}/role/{roleId:int}]"] = "authenticated",
         ["UsersController.DeleteUser [DELETE {userId}]"] = "authenticated",
         ["UsersController.GetAllUserProfilesAsync [GET ]"] = "roles:Administrador,Auxiliar,Docente",
+        ["UsersController.HideName [POST {userId}/hide-name]"] = "roles:Administrador",
         ["UsersController.UpdateProfileUser [PUT {userId}]"] = "authenticated",
     };
 

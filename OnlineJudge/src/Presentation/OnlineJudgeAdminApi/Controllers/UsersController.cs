@@ -79,6 +79,15 @@ public class UsersController : ControllerBase
         return Ok();
     }
 
+    // Hides an inappropriate username until its owner chooses a new one (UserNameService).
+    [HttpPost("{userId}/hide-name")]
+    [Authorize(Roles = AuthorizationRoles.Administrador)]
+    public async Task<ActionResult> HideName(string userId, HideUserNameRequest request, [FromServices] IUserNameService userNames)
+    {
+        await userNames.HideAsync(_currentUser, userId, request.Reason);
+        return Ok();
+    }
+
     [HttpDelete("{userId}")]
     public async Task<ActionResult> DeleteUser(string userId)
     {

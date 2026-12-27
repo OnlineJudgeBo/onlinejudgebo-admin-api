@@ -38,6 +38,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILearningPathService, LearningPathService>();
         services.AddScoped<IPasswordRecoveryEmailService, PasswordRecoveryEmailService>();
         services.AddScoped<IWelcomeEmailService, WelcomeEmailService>();
+        services.AddScoped<IAccountEmailService, AccountEmailService>();
+        services.AddScoped<IUserNameService, UserNameService>();
         services.AddScoped<IPublicService, PublicService>();
         services.AddScoped<IPublicAuthService, PublicAuthService>();
         services.AddScoped<IIdeLanguageDefinitionService, IdeLanguageDefinitionService>();

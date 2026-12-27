@@ -40,13 +40,18 @@ public class RolesController : ControllerBase
     }
 
     [HttpPost("{userId}/{role}")]
-    public async Task<IActionResult> AddRoleToUserAsync(string userId, int role)
+    public async Task<IActionResult> AddRoleToUserAsync(string userId, int role, [FromServices] IAccountEmailService emails)
     {
         if (!await CanManageAsync(role))
         {
             return Forbid();
         }
         await _roleService.AddRoleToUserAsync(userId, role, _currentUser.SiteId);
+        var roleName = (await _roleService.GetAllRolesAsync()).FirstOrDefault(item => item.RoleId == role)?.RoleName;
+        if (roleName != null)
+        {
+            await emails.SendRoleGrantedAsync(_currentUser.SiteId, userId, roleName, _currentUser.UserId);
+        }
         return Ok();
     }
 

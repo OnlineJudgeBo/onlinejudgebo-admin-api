@@ -12,6 +12,10 @@ public partial class PublicRepository
     public async Task<PublicAuthenticatedUser> LoginAsync(string userOrEmail, string password, int siteId, string clientIp = "0.0.0.0")
     {
         var normalizedUserOrEmail = userOrEmail.Trim();
+        // A hidden username still logs in, into its placeholder account, to choose a new name.
+        normalizedUserOrEmail = await UserRenameScalarAsync<string>(
+            "SELECT user_id AS Value FROM user_rename WHERE old_user_id = {0} AND renamed_at IS NULL LIMIT 1", normalizedUserOrEmail)
+            ?? normalizedUserOrEmail;
         var normalizedEmail = normalizedUserOrEmail.ToLowerInvariant();
 
         var user = await (
@@ -55,7 +59,8 @@ public partial class PublicRepository
             LastName = user.LastName ?? string.Empty,
             Email = user.Email ?? string.Empty,
             Role = await ResolveUserRoleAsync(user.UserId, siteId),
-            SiteId = siteId
+            SiteId = siteId,
+            RenameRequired = await IsRenamePendingAsync(user.UserId)
         };
     }
 
@@ -66,7 +71,7 @@ public partial class PublicRepository
         var userExists = await _context.Users
             .AnyAsync(user => user.UserId == userId);
 
-        if (userExists)
+        if (userExists || await UserRenameScalarAsync<int>("SELECT 1 AS Value FROM user_rename WHERE old_user_id = {0} LIMIT 1", userId) == 1)
         {
             throw new InvalidOperationException("El usuario ya existe.");
         }
@@ -270,8 +275,26 @@ public partial class PublicRepository
             LastName = user.LastName ?? string.Empty,
             Email = user.Email ?? string.Empty,
             Role = await ResolveUserRoleAsync(user.UserId, siteId),
-            SiteId = siteId
+            SiteId = siteId,
+            RenameRequired = await IsRenamePendingAsync(user.UserId)
         };
+    }
+
+    private async Task<bool> IsRenamePendingAsync(string userId) =>
+        await UserRenameScalarAsync<int>("SELECT 1 AS Value FROM user_rename WHERE user_id = {0} AND renamed_at IS NULL LIMIT 1", userId) == 1;
+
+    // user_rename is created on API startup (Program.cs); providers without raw SQL or without the table
+    // (tests) read as "no hidden name".
+    private async Task<T?> UserRenameScalarAsync<T>(string sql, string userId)
+    {
+        try
+        {
+            return await _context.Database.SqlQueryRaw<T>(sql, userId).FirstOrDefaultAsync();
+        }
+        catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException)
+        {
+            return default;
+        }
     }
 
     private async Task<string> ResolveUserRoleAsync(string userId, int siteId)
