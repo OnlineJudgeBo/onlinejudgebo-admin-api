@@ -132,7 +132,9 @@ public class UserRepository : IUserRepository
         ("user_profiles", "user_id"), ("user_roles", "user_id"), ("user_settings", "user_id"),
         ("user_activity", "user_id"), ("solution", "user_id"), ("contest_user", "user_id"),
         ("privilege", "user_id"), ("news", "user_id"), ("custom_input", "user_id"),
-        ("loginlog", "user_id"), ("online_history", "user_id"),
+        // online_history is left out: one row per page view and no user_id index, so this UPDATE
+        // scans the whole table and times out. It is only a visit log; old rows keep the old name.
+        ("loginlog", "user_id"),
         ("exam_session", "user_id"), ("exam_event", "user_id"), ("exam_action", "user_id"),
     };
 
