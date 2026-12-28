@@ -228,8 +228,8 @@ public class UserRepository : IUserRepository
             await _context.Database.ExecuteSqlRawAsync(
                 """
                 INSERT INTO user_rename (site_id, old_user_id, user_id, old_nick, reason, hidden_by, hidden_at)
-                SELECT {0}, {1}, {2}, COALESCE((SELECT nick FROM user_profiles WHERE user_id = {2} LIMIT 1), ''), {3}, {4}, NOW()
-                """, siteId, userId, placeholder, (object?)reason ?? DBNull.Value, hiddenBy);
+                SELECT {0}, {1}, {2}, COALESCE((SELECT nick FROM user_profiles WHERE user_id = {2} LIMIT 1), ''), NULLIF({3}, ''), {4}, NOW()
+                """, siteId, userId, placeholder, reason ?? "", hiddenBy);
             await _context.Database.ExecuteSqlRawAsync("UPDATE user_profiles SET nick = 'Usuario oculto' WHERE user_id = {0}", placeholder);
             await _context.Database.ExecuteSqlRawAsync(
                 """
