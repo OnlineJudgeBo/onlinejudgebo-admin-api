@@ -1,146 +1,147 @@
-# API de administración de Patito
+# Patito admin API
 
-Backend del panel administrativo, la web pública y Patito IDE. Acá está la lógica de usuarios, problemas, concursos, cursos, envíos, reportes y archivos del juez.
+English · [Español](README.es.md)
 
-Usa .NET 8, ASP.NET Core, Entity Framework Core y MariaDB.
+Backend of the admin panel, the public website and Patito IDE. It holds the logic for users, problems, contests, courses, submissions, reports and the judge files.
 
-## Ejecutar la API
+It uses .NET 8, ASP.NET Core, Entity Framework Core and MariaDB.
 
-Hace falta el SDK de .NET 8 y una base MariaDB con el esquema del juez.
+## Running the API
+
+You need the .NET 8 SDK and a MariaDB database with the judge schema.
 
 ```bash
 dotnet restore OnlineJudgeAdmin.sln
 dotnet run --project OnlineJudge/src/Presentation/OnlineJudgeAdminApi/OnlineJudgeAdminApi.csproj
 ```
 
-Swagger se habilita en desarrollo en `/swagger`. El puerto sale de `launchSettings.json`, `ASPNETCORE_URLS` o de la configuración usada al arrancar.
+Swagger is enabled in development at `/swagger`. The port comes from `launchSettings.json`, `ASPNETCORE_URLS` or the configuration used at startup.
 
-## Dependencias
+## Dependencies
 
-La API necesita MariaDB para arrancar con datos reales. También usa la carpeta compartida de problemas cuando se suben o editan casos de prueba.
+The API needs MariaDB to start with real data. It also uses the shared problems folder when test cases are uploaded or edited.
 
-Los demás proyectos se conectan así:
+The other projects connect like this:
 
 ```text
-juezvirtualbo-admin-front ─┐
-patito-client-web ──────├─> API ─> MariaDB
-patito-ide ────────────┘
+patito-admin-front ─┐
+patito-client-web ──├─> API ─> MariaDB
+patito-ide ─────────┘
 ```
 
-El kernel no es necesario para abrir la API, pero sí para que los envíos lleguen a un veredicto.
+The judge ([`patito-sandbox-kernel`](https://github.com/OnlineJudgeBo/patito-sandbox-kernel)) is not needed to start the API, but it is needed for submissions to get a verdict.
 
-Para levantar el sistema completo usa el Compose de la raíz:
+To start the whole platform use [`patito-production-deploy`](https://github.com/OnlineJudgeBo/patito-production-deploy):
 
 ```bash
-cd ..
 docker compose up -d --build
 ```
 
-Compose espera que MariaDB esté lista antes de iniciar esta API.
+Compose waits for MariaDB to be ready before starting this API.
 
-## Configuración
+## Configuration
 
-Los archivos base son:
+The base files are:
 
 ```text
 OnlineJudge/src/Presentation/OnlineJudgeAdminApi/appsettings.json
 OnlineJudge/src/Presentation/OnlineJudgeAdminApi/appsettings.Development.json
 ```
 
-Ahí se configuran:
+They configure:
 
-| Sección | Variable de entorno | Uso |
+| Section | Environment variable | Use |
 | --- | --- | --- |
-| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | base principal del juez |
-| `ConnectionStrings:ScheduleConnection` | `ConnectionStrings__ScheduleConnection` | base del módulo de horarios |
-| `Jwt:Issuer` | `Jwt__Issuer` | emisor aceptado en los tokens |
-| `Jwt:Audience` | `Jwt__Audience` | audiencia de los tokens |
-| `Jwt:Key` | `Jwt__Key` | clave de firma; debe ser secreta |
-| `Base:Url` | `Base__Url` | URL pública del cliente web |
-| `Base:BucketName` | `Base__BucketName` | bucket usado por la integración S3 |
-| `FileSettings:ProblemsFilePath` | `FileSettings__ProblemsFilePath` | carpeta compartida con los problemas |
+| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | main judge database |
+| `ConnectionStrings:ScheduleConnection` | `ConnectionStrings__ScheduleConnection` | database of the schedules module |
+| `Jwt:Issuer` | `Jwt__Issuer` | issuer accepted in tokens |
+| `Jwt:Audience` | `Jwt__Audience` | token audience |
+| `Jwt:Key` | `Jwt__Key` | signing key; must be secret |
+| `Base:Url` | `Base__Url` | public URL of the web client |
+| `Base:BucketName` | `Base__BucketName` | bucket used by the S3 integration |
+| `FileSettings:ProblemsFilePath` | `FileSettings__ProblemsFilePath` | shared folder with the problems |
 
-ASP.NET Core cambia los `:` por `__` en variables de entorno. Por ejemplo, `Jwt:Key` pasa a ser `Jwt__Key`.
+ASP.NET Core turns `:` into `__` in environment variables. For example, `Jwt:Key` becomes `Jwt__Key`.
 
-En Docker se pueden pasar como variables de entorno:
+In Docker they can be passed as environment variables:
 
 ```env
 ConnectionStrings__DefaultConnection=server=localhost;database=jol;user=patito;pwd=...
-Jwt__Key=una-clave-larga-y-segura
+Jwt__Key=a-long-and-secure-key
 FileSettings__ProblemsFilePath=/home/judge/data
 ```
 
-Las contraseñas reales no deben quedar en `appsettings.json`.
+Real passwords must not be left in `appsettings.json`.
 
-### Correo por sitio
+### Email per site
 
-Una misma API atiende varios dominios (sitios). Los correos de bienvenida y de recuperación de contraseña se envían con la configuración del sitio donde se hizo el registro o la solicitud (`siteId`). Cada clave de `Email:` se puede sobrescribir por sitio en `Email:Sites:{siteId}:`. Si falta, se usa la global:
+One API serves several domains (sites). The welcome, password recovery, role granted and hidden username emails are sent with the configuration of the site where the user signed up or made the request (`siteId`). Every `Email:` key can be overridden per site in `Email:Sites:{siteId}:`. If it is missing, the global one is used:
 
 ```env
-# Global (y respaldo)
+# Global (and fallback)
 Email__Smtp__Host=smtp.gmail.com
 Email__Smtp__Port=587
 Email__Smtp__UseSsl=true
-Email__Smtp__Username=cuenta@gmail.com
+Email__Smtp__Username=account@gmail.com
 Email__Smtp__Password=...
-Email__Smtp__From__Email=cuenta@gmail.com
+Email__Smtp__From__Email=account@gmail.com
 Email__Smtp__From__Name=Juez Virtual
 Email__AppName=Juez Virtual
-Email__Welcome__PortalUrl=https://juez.example.bo/oj/login.php
+Email__Welcome__PortalUrl=https://judge.example.bo/oj/login.php
 
-# Sitio 2: su propio remitente, marca y enlace
-Email__Sites__2__Smtp__Username=no-reply@otro.bo
+# Site 2: its own sender, brand and link
+Email__Sites__2__Smtp__Username=no-reply@other.bo
 Email__Sites__2__Smtp__Password=...
-Email__Sites__2__Smtp__From__Email=no-reply@otro.bo
-Email__Sites__2__Smtp__From__Name=Otro Juez
-Email__Sites__2__AppName=Otro Juez
-Email__Sites__2__Welcome__PortalUrl=https://otro.bo/oj/login.php
+Email__Sites__2__Smtp__From__Email=no-reply@other.bo
+Email__Sites__2__Smtp__From__Name=Other Judge
+Email__Sites__2__AppName=Other Judge
+Email__Sites__2__Welcome__PortalUrl=https://other.bo/oj/login.php
 ```
 
-Claves disponibles: `Smtp:Host`, `Smtp:Port`, `Smtp:UseSsl`, `Smtp:Username`, `Smtp:Password`, `Smtp:From:Email`, `Smtp:From:Name`, `AppName`, `Welcome:Subject`, `Welcome:PortalUrl`, `PasswordRecovery:Subject`. Si el servidor SMTP es Gmail, el remitente real siempre será la cuenta autenticada, así que cada dominio necesita su propia cuenta `Smtp:Username`.
+Available keys: `Smtp:Host`, `Smtp:Port`, `Smtp:UseSsl`, `Smtp:Username`, `Smtp:Password`, `Smtp:From:Email`, `Smtp:From:Name`, `AppName`, `Welcome:Subject`, `Welcome:PortalUrl`, `PasswordRecovery:Subject` and `AdminUrl` (link to the panel in the role granted email; optional). With Gmail as SMTP server the real sender is always the authenticated account, so each domain needs its own `Smtp:Username`.
 
-En Docker también se usan `ASPNETCORE_ENVIRONMENT` y `ASPNETCORE_URLS`. La primera elige el ambiente y la segunda indica en qué dirección y puerto escucha la API.
+Docker also uses `ASPNETCORE_ENVIRONMENT` and `ASPNETCORE_URLS`. The first one picks the environment and the second one sets the address and port the API listens on.
 
-## Arquitectura
+## Architecture
 
-La solución está separada en cuatro partes:
+The solution is split into four parts:
 
 ```text
 HTTP -> Presentation -> Application -> Domain
                          |
                          v
-                   Infrastructure -> MariaDB, S3 y archivos
+                   Infrastructure -> MariaDB, S3 and files
 ```
 
-- **Domain** guarda los modelos y las interfaces. No conoce ASP.NET ni Entity Framework.
-- **Application** implementa los casos de uso y trabaja contra esas interfaces.
-- **Infrastructure** conecta las interfaces con MariaDB, S3, el filesystem y Patito IDE.
-- **Presentation** recibe HTTP, valida el request y llama al servicio correspondiente.
+- **Domain** holds the models and interfaces. It knows nothing about ASP.NET or Entity Framework.
+- **Application** implements the use cases and works against those interfaces.
+- **Infrastructure** connects the interfaces to MariaDB, S3, the filesystem and Patito IDE.
+- **Presentation** receives HTTP, validates the request and calls the matching service.
 
-`Program.cs` registra las implementaciones concretas. Por eso la API conoce los proyectos de infraestructura, pero los servicios de aplicación no dependen de ellos.
+`Program.cs` registers the concrete implementations. That is why the API knows the infrastructure projects, but the application services do not depend on them.
 
-Una petición normalmente pasa por:
+A request usually goes through:
 
 ```text
 Controller -> Service -> Repository -> DbContext -> MariaDB
 ```
 
-Los controllers deben quedar cortos. No pongas consultas de EF Core ni reglas de negocio dentro de ellos.
+Controllers must stay short. Do not put EF Core queries or business rules inside them.
 
-### Reglas que se revisan solas
+### Rules checked automatically
 
-`ArchitectureTests` falla en `dotnet test` cuando alguna de estas reglas se rompe:
+`ArchitectureTests` fails in `dotnet test` when one of these rules is broken:
 
-- `Domain/Models` no depende de ningún otro proyecto, y `Domain/Abstractions` solo de `Models`.
-- `Application` solo depende de `Domain`.
-- Cada proyecto de `Infrastructure` solo depende de `Domain`.
-- `Core` no usa librerías de red, correo, web, base de datos ni nube (`HttpClient`, `SmtpClient`, ASP.NET, EF Core, AWS).
-- Los controllers no reciben repositorios, clases de infraestructura, servicios concretos ni `IHttpClientFactory`; solo interfaces de `Domain/Abstractions`.
+- `Domain/Models` depends on no other project, and `Domain/Abstractions` only on `Models`.
+- `Application` only depends on `Domain`.
+- Each `Infrastructure` project only depends on `Domain`.
+- `Core` does not use network, email, web, database or cloud libraries (`HttpClient`, `SmtpClient`, ASP.NET, EF Core, AWS).
+- Controllers do not receive repositories, infrastructure classes, concrete services or `IHttpClientFactory`; only interfaces from `Domain/Abstractions`.
 
-Si un servicio necesita algo de afuera (una API, correo, disco), se declara una interfaz en
-`Domain/Abstractions/Infrastructure`, se implementa en un proyecto de `Infrastructure` y se registra en `Program.cs`.
+If a service needs something external (an API, email, disk), declare an interface in
+`Domain/Abstractions/Infrastructure`, implement it in an `Infrastructure` project and register it in `Program.cs`.
 
-## Estructura del proyecto
+## Project structure
 
 ```text
 .
@@ -148,40 +149,40 @@ Si un servicio necesita algo de afuera (una API, correo, disco), se declara una 
 │   ├── src/
 │   │   ├── Core/
 │   │   │   ├── Domain/
-│   │   │   │   ├── Models/         modelos del negocio
-│   │   │   │   └── Abstractions/   repositorios y servicios
+│   │   │   │   ├── Models/         business models
+│   │   │   │   └── Abstractions/   repositories and services
 │   │   │   └── Application/
-│   │   │       ├── Services/       casos de uso
-│   │   │       └── Validators/     validaciones
+│   │   │       ├── Services/       use cases
+│   │   │       └── Validators/     validation
 │   │   ├── Infrastructure/
-│   │   │   ├── ...Database/       EF Core y repositorios
-│   │   │   ├── ...AwsS3/          almacenamiento S3
-│   │   │   ├── ...FileSystem.../  archivos locales
-│   │   │   ├── ...IdeIntegration/ conexión con el IDE
-│   │   │   ├── ...Email/          envío de correo por SMTP
-│   │   │   ├── ...Http/           OpenRouter, descargas y control-server
-│   │   │   └── ...Boca/           lectura de paquetes BOCA
+│   │   │   ├── ...Database/       EF Core and repositories
+│   │   │   ├── ...AwsS3/          S3 storage
+│   │   │   ├── ...FileSystem.../  local files
+│   │   │   ├── ...IdeIntegration/ connection with the IDE
+│   │   │   ├── ...Email/          SMTP email
+│   │   │   ├── ...Http/           OpenRouter, downloads and control-server
+│   │   │   └── ...Boca/           BOCA package reader
 │   │   └── Presentation/
 │   │       └── OnlineJudgeAdminApi/
-│   │           ├── Controllers/    endpoints HTTP
+│   │           ├── Controllers/    HTTP endpoints
 │   │           ├── DataTransferObjects/
 │   │           ├── Mappers/
-│   │           └── Program.cs      arranque y DI
-│   └── Tests/                         pruebas unitarias
-├── docs/                                  notas de estructura
-├── scripts/database/                      scripts de base de datos
+│   │           └── Program.cs      startup and DI
+│   └── Tests/                         unit tests
+├── docs/                                  structure notes
+├── scripts/database/                      database scripts
 ├── Dockerfile
 └── OnlineJudgeAdmin.sln
 ```
 
-## Pruebas
+## Tests
 
 ```bash
 dotnet build OnlineJudgeAdmin.sln
 dotnet test OnlineJudgeAdmin.sln
 ```
 
-La lista de rutas está en [`ENDPOINTS.md`](ENDPOINTS.md). Para ubicar código nuevo, revisa [`docs/PROJECT_STRUCTURE_GUIDELINES.md`](docs/PROJECT_STRUCTURE_GUIDELINES.md).
+The list of routes is in [`ENDPOINTS.md`](ENDPOINTS.md). To decide where new code goes, see [`docs/PROJECT_STRUCTURE_GUIDELINES.md`](docs/PROJECT_STRUCTURE_GUIDELINES.md).
 
 ## Docker
 
@@ -190,4 +191,4 @@ docker build -t patito-admin-api .
 docker run --rm -p 8088:8080 patito-admin-api
 ```
 
-Al contenedor hay que pasarle las conexiones, la configuración JWT y el volumen de problemas.
+The container needs the connection strings, the JWT settings and the problems volume.
